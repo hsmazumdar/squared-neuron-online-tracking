@@ -1,0 +1,23 @@
+# Changes in manuscript v5 (30 Dec 2026, IST): final review of v4
+
+Files: `main.tex` (v4 kept as `main_v4_final.tex/.pdf/.docx`), `main.pdf` (30 pages), `main.docx` (6 native tables, 18 display equations; LibreOffice render 36 pages, 0 "¿"), `CLAIMS_EVIDENCE.md/.docx`. Review saved as `REVIEW4_2026-12-30.md`. No new experiments, no number changed.
+
+## 1. Width claim qualified
+- Abstract and conclusion: "the model width it needs grows when the drift regime is unknown" / "The required width grows when the drift regime is unknown" replaced by "On the tested synthetic streams, doubling the width improved robustness when step sizes were frozen across drift regimes". In the abstract the Exp09 counts follow in brackets (non-inferior to full-quadratic NLMS in 24/72 cells at width r, 63/72 at 2r), and the sentence was moved after the Exp06 sentence so the opening sentence stays the error–cost claim for rotating interactions.
+- The same unqualified claim in the introduction's main-result paragraph ("the model width needed grows when the drift regime is not known in advance") was replaced with the same wording. Contributions, discussion and the repo README had no unqualified width claim.
+
+## 2. Exp05 named for 6/6 and 9/9
+- Verified in `experiments/05_dualnorm_preregistered/results/criteria.json` and `paired_comparisons.csv`: P4 6/6 rotation cells (dual_k1x vs rls_trunc, noise 0.1) with CIs inside ±0.01 (Δ −0.0071 to +0.0040); P3 PASS 9/9 vs fq_nlms. 12 evaluation seeds (300–311).
+- Abstract: "In the hash-locked 12-seed Exp05 study…". Exp08 sentence now says the rotation result replicated on 24 fresh seeds and that rank-8 sign change was a weak spot; the Exp06 sentence starts "In Exp06, …".
+- Conclusion: "In two 12-seed studies hash-locked before evaluation" (which wrongly attributed 6/6 and 9/9 to Exp05 and Exp06 together) → "In the 12-seed Exp05 study, hash-locked before evaluation"; "In a third hash-locked study on 24 fresh seeds" → "In Exp08, a further hash-locked study on 24 fresh seeds, the rotation equivalence to truncated RLS replicated (6/6), and …"; Exp06 sentence prefixed "In Exp06,".
+
+## 3. Abstract length and proofread
+- Abstract 249 words (python3 abs_wc.py); no journal chosen yet. To stay under 250, "power figures are vendor estimates" became "power is vendor-estimated".
+- Light proofread (repeated words, spacing/punctuation patterns, common misspellings): no clear typos found; no other text changed.
+
+## 4. Checks
+- PDF: no LaTeX errors, undefined references or overfull boxes; Table 4 (p. 18) and Table 5 (p. 20) inspected visually.
+- DOCX: verify_docx.py clean (6 native tables, equation numbers 1–10, no unresolved references or placeholders); LibreOffice render inspected for Table 4, Table 5, display equations (Sections 3.2–3.3) and the abstract.
+
+## Abstract v5 (249 words)
+Blockwise squared NLMS offers a favourable error--cost trade-off for tracking rotating low-rank quadratic interactions. The model $\hat{y} = c + v^\top x + \sum_{j} a_j (w_j^\top x)^2$ sums signed rank-one units; blockwise updates give output coefficients and projection weights separate step sizes. In the hash-locked 12-seed Exp05 study (label noise $0.1$, $d=16$), the dual-normalised variant at width $r$ was equivalent to truncated recursive least squares (RLS) within a predeclared $\pm 0.01$ nRMSE margin in $6/6$ rotation conditions at $123\text{--}341\times$ fewer estimated operations, and non-inferior to full-quadratic NLMS in $9/9$ rotation and sign-change conditions at $1.5\text{--}4.1\times$ fewer operations. On 24 fresh seeds (Exp08), the rotation result replicated, the shared-denominator control reproduced the rotation benefit within the predeclared equivalence margin, and the second denominator improved nRMSE by $0.020\text{--}0.039$ in four sign-reversal conditions (hypothesis held in $4/7$), but rank-8 sign change was a weak spot. In Exp06, width $2r$ met non-inferiority to truncated RLS on noisy mixed drift at ranks $4$ and $8$, but the broader four-condition criterion passed only two conditions. On the tested synthetic streams, doubling the width improved robustness when step sizes were frozen across drift regimes (Exp09: non-inferior to full-quadratic NLMS in $24/72$ cells at width $r$, $63/72$ at $2r$). On $189{,}711$ next-hour PM\textsubscript{2.5} forecasts at 12 Beijing stations, with step sizes frozen after a development year, width-4 dual NLMS gave a modest $0.7\%$ lower RMSE than linear NLMS. On a Papilio Pro FPGA ($d=16$, $k=2$), bit-exact 24-bit cores took a board-verified $32.19$ (shared-denominator), $32.91$ (dual) and $130.94\,$µs (full-quadratic) per update at $32\,$MHz; power is vendor-estimated.

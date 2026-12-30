@@ -11,10 +11,13 @@ Naming: "blockwise squared NLMS" = family (separate step sizes for (c, v, a) and
 3. **IEEE Transactions on Neural Networks and Learning Systems (TNNLS)** — High-impact target if real-world streaming benchmarks and full on-board FPGA synthesis/power measurements are completed prior to submission.
 4. **Neural Networks** (Elsevier) — Suitable if expanded with theoretical convergence/stability analysis of dual-normalised squared NLMS around $a_j = 0$.
 
+## v5 (30 Dec 2026, IST)
+Final review of v4 (8.5/10 research, 9/10 readiness): width claim qualified to the tested synthetic streams; 6/6 and 9/9 attributed to Exp05; abstract 249 words; no new experiments (reviewer: stop adding experiments to this version). See CHANGES_v5.md. Items below still apply.
+
 ## Open items after v4 (30 Dec 2026, IST)
 1. **Third review applied** (see CHANGES_v4.md): Table 4 shows better / equivalent / inconclusive / worse plus the preregistered non-inferiority count; Exp10 real-stream pilot (Section 5.8) added and reproduced from the official UCI data; Exp06 abstract sentence fixed; FPGA scope and LUT caveat stated.
 2. **Power:** no calibrated measurement (unchanged). USB-meter 0.00 A is an observation only; power and energy are vectorless XPower estimates.
-3. Abstract is 249 words (limit 250; python3 abs_wc.py).
+3. Abstract is 249 words in v5 (limit 250; python3 abs_wc.py).
 4. **Real data:** only the Exp10 PM2.5 pilot (one public dataset, 12 correlated stations, no CIs, not preregistered). Gain is modest (0.7% vs linear NLMS); it does not identify interaction rank or drift. A preregistered real sensor stream (for example the overhead-conductor data) would be the next step.
 5. The 1995 presentation slides are cited as unpublished; add an archival reference if one exists.
 6. LibreOffice "¿" fixed (7 formulas starting with a bare relation); check the Word rendering of equations once more in Word before submission.
