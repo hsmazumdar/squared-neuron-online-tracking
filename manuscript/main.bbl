@@ -1,4 +1,4 @@
-\begin{thebibliography}{24}
+\begin{thebibliography}{26}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -179,6 +179,20 @@ Pramod~Kumar Meher and Sang~Yoon Park.
 \newblock \emph{IEEE Transactions on Circuits and Systems I: Regular Papers},
   61\penalty0 (3):\penalty0 778--788, March 2014.
 \newblock \doi{10.1109/TCSI.2013.2284173}.
+
+\bibitem[Chen(2017)]{chen2017beijing}
+Song Chen.
+\newblock Beijing multi-site air quality.
+\newblock UCI Machine Learning Repository, dataset, 2017.
+\newblock Licence CC BY 4.0.
+
+\bibitem[Zhang et~al.(2017)Zhang, Guo, Dong, He, Xu, and
+  Chen]{zhang2017cautionary}
+Shuyi Zhang, Bin Guo, Anlan Dong, Jing He, Ziping Xu, and Song~Xi Chen.
+\newblock Cautionary tales on air-quality improvement in {Beijing}.
+\newblock \emph{Proceedings of the Royal Society A: Mathematical, Physical and
+  Engineering Sciences}, 473\penalty0 (2205):\penalty0 20170457, 2017.
+\newblock \doi{10.1098/rspa.2017.0457}.
 
 \bibitem[Mazumdar(2026)]{mazumdar2026sena}
 Himanshu~S. Mazumdar.

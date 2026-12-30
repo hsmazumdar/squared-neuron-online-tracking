@@ -1,0 +1,613 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{placeins}
+
+% Plain bracketed note for results that are still being collected
+\newcommand{\pendingnote}[1]{[#1]}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.4em}
+\emergencystretch=1.5em
+
+\title{\textbf{Resource-Efficient Online Tracking of Low-Rank Quadratic Interactions with Blockwise Squared NLMS}}
+
+\author{%
+  Himanshu S.\ Mazumdar\thanks{ORCID: \href{https://orcid.org/0000-0001-7561-8348}{0000-0001-7561-8348}; Email: \texttt{hsmazumdar@ddu.ac.in}.}\\
+  \small R\&D Centre, Dharmsinh Desai University, Nadiad, Gujarat, India
+}
+
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When low-rank quadratic interactions rotate, blockwise squared NLMS matched the error of truncated recursive least squares (RLS) within a predeclared $\pm 0.01$ nRMSE margin at $123\text{--}341\times$ fewer estimated operations. The model $\hat{y} = c + v^\top x + \sum_{j} a_j (w_j^\top x)^2$ sums signed rank-one units; blockwise updates give the output coefficients and the projection weights separate step sizes. In 12-seed experiments hash-locked before evaluation (label noise $0.1$, $d=16$), the dual-normalised variant (separate step sizes and denominators) at width $r$ was equivalent to truncated RLS in $6/6$ rotation conditions and non-inferior to full-quadratic NLMS in $9/9$ rotation and sign-change conditions at $1.5\text{--}4.1\times$ fewer operations. On 24 fresh seeds, the shared-denominator control reproduced the rotation benefit within the predeclared equivalence margin ($6/6$). The second denominator improved nRMSE by $0.020\text{--}0.039$ in four sign-reversal conditions; its preregistered hypothesis held in $4/7$ conditions. Rank-8 sign change is a weak spot: on the fresh seeds the model was worse than full-quadratic NLMS ($+0.046$) and truncated RLS ($+0.067$). Width $2r$ failed the preregistered mixed-drift criterion ($2/4$), but with one configuration per rank frozen across six drift regimes and correlated or autocorrelated inputs it was non-inferior to full-quadratic NLMS in $63/72$ cells; width $r$ was not ($24/72$). On a Papilio Pro (Spartan-6) board, 24-bit fixed-point cores ($d=16$, $k=2$) took a board-verified $32.91$ versus $130.94\,$µs per predict-and-update at $32\,$MHz (dual-normalised versus full-quadratic NLMS), with $24/24$ bit-exact replays ($4$ cores $\times$ $2$ streams $\times$ $3$ repeats). Limitations: all data are synthetic, per-sample costs exclude a $2{,}000$-sample warm start, and power and energy figures are vendor estimates.
+\end{abstract}
+
+\noindent\textbf{Keywords:} online learning; blockwise NLMS; quadratic neural networks; low-rank bilinear models; adaptive Volterra filters; normalised LMS; adaptive filtering; concept drift; FPGA fixed-point arithmetic.
+
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Many embedded sensing, communications, and control tasks involve second-order feature interactions---quadratic forms $y_t = x_t^\top Q_t x_t$---whose interaction matrix $Q_t \in \mathbb{R}^{d\times d}$ is low-rank and drifts over time. Examples include adaptive nonlinear channel equalisation, sensor-array cross-calibration under thermal or mechanical drift, and energy-constrained edge inference where explicit quadratic feature expansion into $p = 1 + d + d(d+1)/2$ terms is expensive to store and update continuously. When $Q_t$ has effective rank $r \ll d$, maintaining a full $p \times p$ inverse covariance matrix via recursive least squares (RLS) scales as $O(d^4)$ in arithmetic and memory per sample, while sliding-window batch refits require repeated Cholesky factorisations and eigendecompositions.
+
+This work starts from a squared-input neuron that the author sketched in 1995 presentation slides (unpublished), alongside his work on stochastic feed-forward neural hardware: a neuron that squares the weighted sum of its inputs, $(w^\top x)^2$, rather than passing it through a monotone threshold or sigmoidal activation. The squared-input formulation is not part of the published 1995 paper~\cite{mazumdar1995multilayered}, whose documented learning mechanism is a simplified back-propagation rule with random-threshold logic for stochastic VLSI hardware; that paper is cited here for the hardware lineage only. Extending the squared unit into a signed parallel bank with linear and bias skip connections yields
+\begin{equation}
+  \hat{y}(x) = c + v^\top x + \sum_{j=1}^{k} a_j (w_j^\top x)^2 = c + v^\top x + x^\top \!\left(\sum_{j=1}^{k} a_j w_j w_j^\top\right) x,
+  \label{eq:model}
+\end{equation}
+where $c \in \mathbb{R}$, $v \in \mathbb{R}^d$, $a_j \in \mathbb{R}$ (unconstrained in sign), and $w_j \in \mathbb{R}^d$ for $j=1,\dots,k$. Because any real symmetric matrix of rank $r$ admits a decomposition into $r$ signed rank-one outer products, $k = r$ squared units can represent indefinite quadratic forms---including mixed-sign products such as $x_1 x_2 = \frac{1}{4}(x_1+x_2)^2 - \frac{1}{4}(x_1-x_2)^2$---using only $(d+1)k + d + 1$ parameters.
+
+A central goal of this paper is an \emph{honest} separation between where this parameterisation helps and where it does not. Offline, controlled experiments against rank-truncated quadratic ridge regression show that the squared network achieves essentially identical test error at the same deployed parameter count ($17k+17$ for $d=16$). Thus, offline parameter compression is a property of low-rank quadratic structure rather than a unique advantage of neural training, and it breaks down once $r \ge d/2$. Instead, the practical advantage emerges in \emph{online streaming adaptation}: because the factorised parameters $(a_j, w_j)$ can be updated directly from each incoming sample via normalised least-mean-squares (NLMS) gradient steps at $O(kd)$ cost, the model tracks continuously rotating low-rank interaction subspaces at two orders of magnitude lower per-sample arithmetic and memory cost than truncated RLS or sliding-window ridge refits, and $1.5\text{--}4.1\times$ lower cost than full-quadratic NLMS at ranks $2\text{--}8$ (per-sample costs exclude a one-time warm start shared by all methods; Section~\ref{sec:ops}).
+
+However, joint-normalised squared NLMS fails when an eigenvalue of $Q_t$ drifts through zero and reverses sign. In the observed trajectories the effective strength $a_j \|w_j\|_2^2$ of the affected unit collapses towards zero; once $w_j^\top x$ is small, both prediction derivatives $\partial \hat{y}/\partial a_j = (w_j^\top x)^2$ and $\partial \hat{y}/\partial w_j = 2 a_j (w_j^\top x) x$ are small, and the unit did not recover within the observed stream. Giving the output coefficients $(c, v, a)$ and the projection weights $W$ separate step sizes---which we call \emph{blockwise squared NLMS}---repairs most of this failure at a cost of one or two scalar operations per update. We study two blockwise variants: \emph{dual-normalised} squared NLMS, which also gives each block its own denominator, and a \emph{shared-denominator} variant (\texttt{shared\_sep}), which keeps the original joint denominator. In a hash-locked comparison (Exp08), the shared-denominator control reproduced the rotation benefit within the predeclared equivalence margin and closed most of the sign-change gap; the separate denominator improved nRMSE by a further $0.020\text{--}0.039$ in four sign-reversal conditions. When rotation and sign change occur simultaneously (\texttt{mixed} drift), the minimal $k=r$ model still fails at ranks 4 and 8; widening the network to $k=2r$ units met the non-inferiority criterion against truncated RLS under label noise $0.1$ at those ranks, although the overall preregistered criterion failed and at rank 8 the widened model costs more than full-quadratic NLMS.
+
+\paragraph{Main result and contributions.} The result a reader can check in one sentence is: when low-rank quadratic interactions rotate, blockwise squared NLMS matches the error of truncated RLS within a predeclared $\pm 0.01$ nRMSE margin on the tested streams while using two orders of magnitude less arithmetic. The specific contributions are:
+\begin{itemize}[leftmargin=1.5em,itemsep=0.2em]
+  \item \textbf{Controlled offline baseline attribution (Exp02, Exp04):} We demonstrate that a width-$k$ squared-input network outperforms ReLU MLPs at matched parameter counts across ranks $1\text{--}16$, but ties rank-truncated quadratic ridge at identical deployed parameters; we also diagnose an offline rank-8 local minimum as an inertia (sign-split) trap and verify that spectral initialisation eliminates it.
+  \item \textbf{Blockwise squared NLMS and rotation tracking (Exp03--Exp05):} We formulate blockwise per-sample NLMS for~\eqref{eq:model} in a dual-normalised and a shared-denominator variant, show via a rate-ratio ablation ($P \in \{1,4,16,64,256\}$) that decoupling the coefficient update from the projection update at $P=1$ (not lower $W$ update frequency) drives the improvement, and confirm in a 12-seed study hash-locked before evaluation (Exp05) that $k=r$ dual-normalised squared NLMS is equivalent to truncated RLS within $\pm 0.01$ nRMSE in all $6$ noisy rotation conditions ($123\text{--}341\times$ fewer estimated ops), is non-inferior to full-quadratic NLMS in $9/9$ noisy rotation and sign-change conditions with lower error in $8/9$ ($1.5\text{--}4.1\times$ fewer ops), and closes $86\text{--}99\%$ of the joint-normalised sign-change gap.
+  \item \textbf{Hash-locked test of wider $k=2r$ tracking on mixed drift (Exp06):} On a second set of 12 fresh seeds, widening dual-normalised squared NLMS to $k=2r$ met the non-inferiority criterion against truncated RLS on noisy \texttt{mixed} rotation-plus-sign-change drift at ranks $4$ and $8$ ($67\text{--}123\times$ fewer estimated ops) with negligible rotation penalty ($\le 0.0013$ nRMSE). The overall criterion C1 failed ($2/4$; pure \texttt{eigdrift} at ranks 4 and 8 was not closed), and at rank $8$ the widened model needs $1{,}304$ estimated ops versus $1{,}053$ for full-quadratic NLMS. We also report as a negative result that a stalled-unit re-seeding heuristic fails on a fair full step-size grid.
+  \item \textbf{Hash-locked attribution control (Exp08):} On 24 further fresh seeds, the shared-denominator control reproduced the rotation benefit within the predeclared equivalence margin in all $6$ rotation conditions ($|\Delta| \le 0.0001$). The second denominator improved nRMSE by $0.020\text{--}0.039$ in four sign-reversal conditions (\texttt{eigdrift} at ranks $2,4,8$ with $k=r$, and rank $4$ with $k=2r$), where at $k=r$ the control had already closed $90\%$, $92\%$ and $50\%$ of the gap; the preregistered hypothesis was supported in $4/7$ sign-change conditions ($3/7$ on the sensitivity grid) and contradicted in one. The same seeds show that rank-8 sign change is a weak spot, worse than full-quadratic NLMS and truncated RLS.
+  \item \textbf{Hash-locked frozen-configuration test (Exp09):} With one configuration per method and rank chosen on pooled development streams and frozen across six drift regimes (including unannounced regime switching) and correlated or autocorrelated inputs, width $r$ failed all preregistered hypotheses, whereas width $2r$ was non-inferior to full-quadratic NLMS in $63$--$64$ of $72$ cells (synthetic data).
+  \item \textbf{ISE-implemented, board-verified fixed-point FPGA cores:} We implement bit-exact 24-bit fixed-point (Q8.16) micro-sequenced Verilog cores for original squared, dual-normalised, shared-denominator and full-quadratic NLMS ($k=2$, $d=16$) targeting a Papilio Pro (Spartan-6 XC6SLX9) board, using a divider-free Newton--Raphson reciprocal unit. Xilinx ISE 14.7 place-and-route meets a $32\,$MHz constraint for all four cores. On-board UART replay was bit-exact in $24/24$ runs ($4$ cores $\times$ $2$ streams $\times$ $3$ repeats), with board cycle counts equal to simulation: $32.91\,$µs per dual-normalised predict-and-update versus $130.94\,$µs for full-quadratic NLMS at $32\,$MHz ($1{,}053$ vs.\ $4{,}190$ cycles); the one-reciprocal shared-denominator core takes $1{,}030$ cycles ($32.19\,$µs). The hardware evaluation is limited to $d=16$, $k=2$; energy per update ($1.02$ vs.\ $4.30\,$µJ) is a vectorless XPower estimate, and no calibrated power measurement was made. Scalar operation counts, simulated cycles, vendor estimates and board results are reported separately (Section~\ref{sec:res_fpga}).
+\end{itemize}
+
+Supplementary Section~\ref{app:lineage} reports two auxiliary studies of the author's earlier stochastic learning mechanisms; the main-text results do not depend on them.
+
+% ==============================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Quadratic and polynomial neural networks.}
+Representing multiplicative interactions directly inside neurons has a long history in neural network theory and architecture design. Livni et al.~\cite{livni2014computational} analysed networks with quadratic activations $\sigma(z)=z^2$ and showed that low-degree polynomial networks are expressive and amenable to efficient training under appropriate width and regularisation. Fan et al.~\cite{fan2018new} introduced a quadratic neuron combining inner products and squared terms to increase per-unit expressivity in biomedical and regression tasks, while Chrysos et al.~\cite{chrysos2022deep} developed deep polynomial networks ($\Pi$-Nets) using coupled tensor factorisations across layers. Our model~\eqref{eq:model} is intentionally restricted to a single shallow layer of $k$ signed squared units with a linear skip path, prioritising minimal state and per-sample online update complexity over deep representational capacity.
+
+\paragraph{Factorization machines and low-rank bilinear models.}
+Equation~\eqref{eq:model} is closely related to second-order factorization machines (FMs)~\cite{rendle2010factorization} and low-rank bilinear classifiers~\cite{pirsiavash2009bilinear}. Blondel et al.~\cite{blondel2016polynomial} unified polynomial networks and FMs through low-rank symmetric tensor estimation and developed multi-convex batch training algorithms. Whereas standard FMs parameterise the off-diagonal symmetric interaction matrix via $V V^\top$ (which is positive semidefinite before zeroing the diagonal), our signed outer-product sum $\sum_{j=1}^k a_j w_j w_j^\top$ explicitly represents indefinite symmetric matrices including diagonal curvature, and we focus on streaming single-sample tracking under nonstationary drift rather than offline sparse regression.
+
+\paragraph{Adaptive Volterra filters and NLMS/RLS algorithms.}
+In adaptive signal processing, second-order Volterra filters~\cite{mathews1991adaptive} express quadratic input-output mappings as a linear combination of the $O(d^2)$ monomials $\{1, x_i, x_i x_j\}_{i \le j}$. This linear-in-parameters formulation allows direct application of normalised least-mean-squares (NLMS)~\cite{nagumo1967learning,haykin2014adaptive} or recursive least squares (RLS)~\cite{haykin2014adaptive}. Full-quadratic RLS achieves fast tracking and handles sign changes seamlessly, but its $O(p^2) = O(d^4)$ per-sample complexity is prohibitive on small FPGAs. Full-quadratic NLMS reduces complexity to $O(d^2)$ per sample and serves as our primary lightweight hardware baseline; our factorised squared-NLMS tracker reduces this further to $O(kd)$ whenever $k \ll d$.
+
+\paragraph{Low-rank, decomposable and block-normalised Volterra adaptation.}
+Factorising the quadratic kernel of an adaptive filter is not new. Panicker, Mathews and Sicuranza~\cite{panicker1998adaptive} realised truncated Volterra filters as adaptive parallel cascades of lower-complexity branches, and decomposable Volterra models that impose a rank-one (product-of-linear-filters) structure are still being developed for robust adaptation~\cite{liu2024robust}; Mathews and Sicuranza~\cite{mathews2000polynomial} give a general treatment of polynomial and Volterra filters. Tensor (PARAFAC and tensor-network) decompositions reduce the parameter count of Volterra models~\cite{favier2012nonlinear,batselier2017tensor}, and least-mean-squares blocks have been combined with low-rank tensor models for adaptive system identification~\cite{auer2021adaptive}. Separate treatment of parameter blocks also has precedents: NLMS for bilinear forms adapts its two factor filters with step sizes normalised by each factor's own regressor~\cite{paleologu2017nlms,paleologu2018adaptive}, proportionate NLMS assigns individual gains to coefficients~\cite{duttweiler2000proportionate}, and kernel-wise combination schemes adapt the contributions of the linear and quadratic Volterra kernels separately~\cite{azpicueta2011adaptive}. What differs here is narrower and specific: (i) a \emph{signed, symmetric} rank-one factorisation $\sum_j a_j w_j w_j^\top$, in which each unit has one scalar output coefficient $a_j$ of either sign and one projection vector $w_j$ that appears on both sides of the quadratic form, rather than a general bilinear or cascade product; (ii) exactly two normalisers per sample, one denominator $g_{c,t}$ for the output coefficients $(c, v, a)$ and another $g_{w,t}$ for the projection weights $W$, at two extra scalar operations; and (iii) evaluation under continuous subspace rotation and eigenvalue sign reversal, where some $a_j$ must pass through zero, in hash-locked comparisons against full-quadratic NLMS and truncated RLS. Because dual normalisation also introduces a second step size, part of its gain could come from the extra step-size freedom rather than the separate denominator; in a shared-denominator, separate-step-size control tuned on the same grid (Exp08, Section~\ref{sec:exp08}), the shared-denominator control reproduced the rotation benefit within the predeclared equivalence margin and most of the sign-reversal benefit, and the separate denominator improved nRMSE by a further $0.020\text{--}0.039$ in four sign-reversal conditions. We therefore call the family \emph{blockwise} squared NLMS and reserve \emph{dual-normalised} for the variant with two denominators.
+
+\paragraph{Online subspace tracking.}
+Tracking a drifting low-dimensional subspace online is classically studied via Oja's stochastic Hebbian rule~\cite{oja1982simplified} and projection approximation subspace tracking (PAST)~\cite{yang1995projection}, both achieving $O(dk)$ complexity for unsupervised covariance tracking. In our setting, the drifting subspace is supervised through a scalar quadratic response $y_t = x_t^\top Q_t x_t + \epsilon_t$ rather than directly observed in the input covariance (inputs remain isotropic $x_t \sim \mathcal{N}(0, I_d)$). We also evaluated a streaming two-sided Oja residual tracker for stalled-unit re-seeding (Section~\ref{sec:res_exp06}), which ultimately underperformed simple width doubling.
+
+\paragraph{Hardware adaptive filters.}
+Fixed-point FPGA implementations of LMS and NLMS adaptive filters emphasise critical-path minimisation, pipelining, and multiplier/DSP sharing~\cite{meher2014critical}. Our Papilio Pro design adopts a deliberately simple micro-sequenced single-MAC datapath with a divider-free Newton--Raphson reciprocal unit, prioritising bit-exact verifiability across three algorithmic variants (\texttt{sq}, \texttt{dual}, \texttt{fq}) on a resource-constrained Spartan-6 LX9 device.
+
+% ==============================================================================
+\section{Model and Online Update Rules}
+\label{sec:model}
+
+\subsection{Factorised Squared-Input Network}
+Given an input vector $x_t \in \mathbb{R}^d$ at discrete time $t$, the network computes $k$ linear projections $p_{t,j} = w_j^\top x_t$ ($j=1,\dots,k$) and produces the prequential prediction
+\begin{equation}
+  \hat{y}_t = c + v^\top x_t + \sum_{j=1}^{k} a_j p_{t,j}^2.
+  \label{eq:pred}
+\end{equation}
+The deployed parameter count is $(d+1)k + d + 1$; for $d=16$, this equals $17k + 17$ (i.e., $51$, $85$, and $153$ parameters for $k=2, 4, 8$, compared with $p = 1 + d + d(d+1)/2 = 153$ parameters for a full quadratic expansion). After observing the target $y_t$, the prediction error is $e_t = y_t - \hat{y}_t$. The derivatives of the prediction with respect to the model parameters (the gradient of the instantaneous loss $\frac{1}{2} e_t^2$ is $-e_t$ times these) are
+\begin{equation}
+  \frac{\partial \hat{y}_t}{\partial c} = 1, \qquad
+  \frac{\partial \hat{y}_t}{\partial v} = x_t, \qquad
+  \frac{\partial \hat{y}_t}{\partial a_j} = p_{t,j}^2, \qquad
+  \frac{\partial \hat{y}_t}{\partial w_j} = s_{t,j} x_t, \quad\text{where } s_{t,j} = 2 a_j p_{t,j}.
+  \label{eq:grads}
+\end{equation}
+
+\subsection{Joint-Normalised Squared NLMS}
+In the original squared NLMS update (\texttt{squared\_k1x} for $k=r$, \texttt{squared\_k2x} for $k=2r$), all parameters share a single step size $\mu > 0$ and a joint squared gradient norm:
+\begin{equation}
+  g_t = \varepsilon + 1 + \|x_t\|_2^2 + \sum_{j=1}^{k} p_{t,j}^4 + \|x_t\|_2^2 \sum_{j=1}^{k} s_{t,j}^2,
+  \label{eq:g_joint}
+\end{equation}
+with $\varepsilon = 10^{-8}$ in floating-point code (omitted in fixed point since $g_t \ge 1$). Letting $\gamma_t = \mu e_t / g_t$, the updates are
+\begin{equation}
+  c \leftarrow c + \gamma_t, \qquad
+  v \leftarrow v + \gamma_t x_t, \qquad
+  a_j \leftarrow a_j + \gamma_t p_{t,j}^2, \qquad
+  w_j \leftarrow w_j + \gamma_t s_{t,j} x_t.
+  \label{eq:sq_update}
+\end{equation}
+
+\subsection{Blockwise Squared NLMS: Dual-Normalised and Shared-Denominator Variants}
+\label{sec:blockwise}
+Under~\eqref{eq:g_joint}--\eqref{eq:sq_update}, the term $\|x_t\|_2^2 \sum_j s_{t,j}^2$ inflates $g_t$ whenever the projection derivatives are large, which also shrinks the effective step on $a_j$. When a target eigenvalue drifts toward and across zero, the trajectories in Section~\ref{sec:res_failure} are consistent with the following mechanism: $a_j$ lags, the unit's effective strength $a_j \|w_j\|_2^2$ is instead driven towards zero through $\|w_j\|_2$, and once $p_{t,j}$ is small both $\partial \hat{y}_t / \partial a_j = p_{t,j}^2$ and $\partial \hat{y}_t / \partial w_j = 2 a_j p_{t,j} x_t$ are small, so the unit stalls and loses alignment with the target subspace.
+
+Blockwise squared NLMS gives the coefficient block $(c, v, a)$ and the projection block $W$ separate step sizes $(\mu_a, \mu_w)$. In the dual-normalised variant (\texttt{dual\_k1x} for $k=r$, \texttt{dual\_k2x} for $k=2r$) each block also has its own denominator:
+\begin{align}
+  g_{c,t} &= \varepsilon + 1 + \|x_t\|_2^2 + \sum_{j=1}^{k} p_{t,j}^4, &
+  g_{w,t} &= g_{c,t} + \|x_t\|_2^2 \sum_{j=1}^{k} s_{t,j}^2, \label{eq:g_dual} \\
+  \gamma_{a,t} &= \frac{\mu_a e_t}{g_{c,t}}, &
+  \gamma_{w,t} &= \frac{\mu_w e_t}{g_{w,t}}, \label{eq:gam_dual}
+\end{align}
+updating $(c, v, a_j)$ with $\gamma_{a,t}$ and $w_j$ with $\gamma_{w,t}$ every sample:
+\begin{equation}
+  c \leftarrow c + \gamma_{a,t}, \qquad
+  v \leftarrow v + \gamma_{a,t} x_t, \qquad
+  a_j \leftarrow a_j + \gamma_{a,t} p_{t,j}^2, \qquad
+  w_j \leftarrow w_j + \gamma_{w,t} s_{t,j} x_t.
+  \label{eq:dual_update}
+\end{equation}
+Compared with joint-normalised NLMS,~\eqref{eq:g_dual}--\eqref{eq:dual_update} adds only one scalar multiplication and one scalar division per sample (2 ops total), with identical state memory $(d+1)k + d + 1$ floats. Dual normalisation therefore changes two things at once: the coefficient update gets its own step size $\mu_a$ and its own denominator $g_{c,t}$. The shared-denominator variant (\texttt{shared\_sep}, evaluated as a control in Exp08, Section~\ref{sec:exp08}) separates them: it keeps the joint denominator~\eqref{eq:g_joint} for both blocks,
+\begin{equation}
+  \gamma_{a,t} = \frac{\mu_a e_t}{g_t}, \qquad \gamma_{w,t} = \frac{\mu_w e_t}{g_t},
+  \label{eq:gam_shared}
+\end{equation}
+with the same updates~\eqref{eq:dual_update}. It needs one reciprocal per update instead of two ($253$, $403$ and $703$ ops at $k=2,4,8$, one more than the original squared NLMS) and reduces to the original squared NLMS when $\mu_a = \mu_w$. Because $g_t = g_{w,t}$, the two blockwise variants differ only in the denominator of the coefficient step. In Exp04 we also tested updating $W$ every $P \in \{1, 4, 16, 64, 256\}$ samples (the ``two-rate'' family), confirming that $P=1$ is required whenever directions rotate (Section~\ref{sec:res_online}).
+
+In Exp05 and Exp06 we also tested an auxiliary stalled-unit re-seeding rule (\texttt{fix\_k1x}, \texttt{fix\_k2x}): every 16 samples, any unit whose effective strength $r_j = |a_j| \|w_j\|_2^2$ stays below $\tau \max_i r_i$ for $T_s$ consecutive checks is re-seeded along the stronger side of a two-sided streaming Oja~\cite{oja1982simplified} tracker of $\mathbb{E}[e_t x_t x_t^\top] = 2\Delta Q_t + \operatorname{tr}(\Delta Q_t) I_d$. As reported in Section~\ref{sec:res_exp06}, this heuristic failed its preregistered efficacy and safety criteria on the full step-size grid and is therefore not recommended.
+
+\subsection{Analytic Operation and State-Memory Accounting}
+\label{sec:ops}
+To compare algorithmic complexity cleanly across methods before hardware synthesis, we adopt the scalar operation accounting used across Exp03--Exp06: additions, multiplications, squarings, divisions, and comparisons (for ReLU or stall checks) are counted per sample for predict-plus-update, with periodic refits or truncations amortised over their interval (using $9d^3$ for $d \times d$ symmetric eigendecomposition and $p^3/3$ for $p \times p$ Cholesky factorisation). State memory counts persistent floating-point state variables (for sliding windows, the cheaper of raw buffer vs.\ incremental sufficient statistics). For $d=16$:
+\begin{itemize}[leftmargin=1.5em,itemsep=0.15em]
+  \item \texttt{squared\_k1x}: $102 + 75k$ total ops ($252 / 402 / 702$ at $k=2,4,8$) and $17k+17$ state floats ($51 / 85 / 153$).
+  \item \texttt{dual\_k1x}: $104 + 75k$ total ops ($254 / 404 / 704$ at $k=2,4,8$) and $17k+17$ state floats ($51 / 85 / 153$).
+  \item \texttt{shared\_sep} ($k=r$): $253 / 403 / 703$ total ops at $k=2,4,8$ (one reciprocal per sample) and $17k+17$ state floats.
+  \item \texttt{dual\_k2x}: $104 + 150r$ total ops ($404 / 704 / 1{,}304$ at $r=2,4,8$) and $34r+17$ state floats ($85 / 153 / 289$).
+  \item \texttt{fq\_nlms} (full-quadratic NLMS on $p=153$ features): $1{,}053$ ops ($459$ adds, $425$ mults, $168$ squarings, $1$ div) and $153$ state floats.
+  \item \texttt{rls\_trunc} (full-quadratic RLS + top-$k$ eigendecomposition every 10 samples): $86{,}699$, $86{,}767$ and $86{,}902$ ops and $11{,}985 / 12{,}019 / 12{,}087$ state floats.
+  \item \texttt{rt\_win} (sliding-window rank-truncated ridge, tuned $W, R$): $158{,}633\text{--}341{,}543$ ops in Exp05 ($R \ge 10$) and $556{,}743\text{--}635{,}083$ ops in Exp06 (where $R=5$ was added and always selected), with $15{,}249\text{--}20{,}587$ state floats.
+\end{itemize}
+These analytic counts are algorithmic estimates, not hardware measurements; cycle-accurate FPGA counts are reported separately in Section~\ref{sec:res_fpga}.
+
+\paragraph{Warm start.} All counts are per-sample streaming costs and exclude the one-time warm start that every method shares: a ridge fit of the full quadratic model on the $2{,}000$-sample burn-in (with hold-out selection of the ridge penalty over 11 values), its top-$k$ eigendecomposition, and a refit of the component weights. Counted with the same rules, this costs about $1.2\text{--}1.3\times 10^{8}$ scalar operations ($1.20$, $1.22$ and $1.26\times 10^{8}$ at $k=2,4,8$), comparable to about $1{,}400$ samples of \texttt{rls\_trunc} or, amortised over a $16{,}000$-sample stream, about $7{,}500\text{--}7{,}900$ operations per sample. In deployment, the initial weights would be obtained in the same way as in the experiments: record a short calibration window of inputs and targets ($2{,}000$ samples here), fit the quadratic ridge model off-device, and write its spectral factorisation ($w_j = \sqrt{|b_j|}\,u_j$, $a_j = \operatorname{sign}(b_j)$, from the top-$k$ eigenvectors $u_j$ and refitted component weights $b_j$, together with $c$ and $v$) into the core's state registers, as the host does for the FPGA cores. This one-time cost is separate from, and not included in, the per-sample costs reported in this paper; because all methods share it, it does not change the relative per-sample comparisons.
+
+% ==============================================================================
+\section{Experimental Protocol}
+\label{sec:protocol}
+
+\subsection{Offline Compression Benchmark (Exp02)}
+To test whether the squared-input neuron offers parameter compression offline, Exp02 evaluated targets $y = x^\top Q x$ with $d=16$, $x \sim \mathcal{N}(0, I_{16})$, and true ranks $r \in \{1, 2, 4, 8, 16\}$ across 12 paired seeds ($0\text{--}11$). For each seed, eigenvectors of $Q$ were drawn Haar-randomly, eigenvalue magnitudes were sampled in $[0.5, 1.5]$ with $\lceil r/2 \rceil$ positive and $\lfloor r/2 \rfloor$ negative signs for $r > 1$, and clean target variance was normalised to unity on the training distribution. Splits were $2{,}048$ train, $1{,}024$ validation, $4{,}096$ test, and $4{,}096$ shifted test ($x_i \stackrel{\text{i.i.d.}}{\sim} \mathrm{Uniform}(-\sqrt{3}, \sqrt{3})$), under label noise $\sigma_\epsilon \in \{0, 0.1\}$ (added to train and validation labels only; test error is always scored against clean targets).
+
+Squared networks ($k \in \{1,2,4,8,16\}$) were compared against linear ridge, full-quadratic ridge ($153$ params), rank-truncated quadratic ridge (fit symmetric $\hat{Q}$ by ridge, retain top-$k$ eigencomponents by magnitude, refit component weights plus linear/intercept; deployed factorised parameters $= 17k+17$), and one-hidden-layer ReLU MLPs ($h \in \{1,2,3,5,8,16,32,64,128,256\}$, $19\text{--}4{,}609$ params). Neural models used full-batch Adam ($3{,}000$ steps, cosine decay to $5\%$, $3\text{ LRs} \times 3\text{ inits} = 9$ candidates) with validation selection (noise-corrected validation nRMSE when $\sigma_\epsilon = 0.1$).
+
+\subsection{Online Drift Generators and Scenarios (Exp03--Exp06)}
+All online experiments used $d=16$, $x_t \sim \mathcal{N}(0, I_{16})$, true ranks $r \in \{2, 4, 8\}$, and label noise $\sigma_\epsilon \in \{0, 0.1\}$ (clean variance analytically normalised to $\mathrm{Var}(x_t^\top Q_t x_t) = 2\|Q_t\|_F^2 = 1$ at every step). Each stream began with a $2{,}000$-sample stationary burn-in followed by a $16{,}000$-sample prequential evaluation stream (predict $\hat{y}_t$, observe $y_t$, update). Five drift scenarios were tested:
+\begin{enumerate}[leftmargin=1.5em,itemsep=0.15em]
+  \item \textbf{\texttt{rotate\_slow}} and \textbf{\texttt{rotate\_fast}}: continuous subspace rotation $U_{t+1} = \exp(\theta G) U_t$, where $G$ is a random skew-symmetric generator scaled so the fastest plane rotates at $5^\circ$ (\texttt{rotate\_slow}) or $20^\circ$ (\texttt{rotate\_fast}) per $1{,}000$ samples.
+  \item \textbf{\texttt{abrupt}}: $Q_t$ is replaced by a fresh random rank-$r$ matrix every $4{,}000$ samples ($3$ switches per stream; $36$ switches across $12$ seeds).
+  \item \textbf{\texttt{eigdrift}}: eigenvectors remain fixed while the leading eigenvalue $\lambda_1$ flips sign from $+\lambda_1$ to $-\lambda_1$ along a cosine schedule over $8{,}000$ samples (zero crossing at sample $4{,}000$), with the remaining eigenvalues varying sinusoidally by $\pm 50\%$.
+  \item \textbf{\texttt{mixed}} (Exp04--Exp06): simultaneous \texttt{rotate\_fast} subspace rotation and \texttt{eigdrift} eigenvalue sign-change schedule.
+\end{enumerate}
+
+\subsection{Baselines, Warm Start, and Tuning/Evaluation Separation}
+All methods shared identical burn-in data and evaluation streams. The \texttt{static} baseline kept the burn-in rank-truncated ridge fit frozen. Squared-NLMS variants were warm-started by factorising the burn-in rank-truncated fit ($w_j = \sqrt{|b_j|} u_j$, $a_j = \operatorname{sign}(b_j)$; for \texttt{dual\_k2x}, $2r$ components). Baselines included \texttt{frozen} (Exp04--Exp05; projections fixed at burn-in, only $c,v,a$ adapted), \texttt{fq\_nlms} (full-quadratic NLMS on $153$ features), \texttt{rls\_trunc} (full-quadratic RLS with forgetting factor $\lambda$, truncated to top-$k$ eigencomponents every 10 samples with dropped eigenvalue mass added to $c$), \texttt{rls\_full} (untruncated RLS), and \texttt{rt\_win} (best sliding-window rank-truncated ridge over $W \in \{32,64,128,192,250,500\}$, $\alpha$, and refit interval $R \le W$). ReLU MLPs were evaluated in Exp03--Exp04 and omitted in Exp05--Exp06 after consistently trailing by $>0.30$ nRMSE.
+
+Hyperparameters were selected strictly on separate tuning seeds by minimising prequential MSE against \emph{observed} (noisy) labels, excluding diverged configurations: Exp03 used tuning seeds $1000\text{--}1001$ / eval $0\text{--}11$; Exp04 used $2000\text{--}2002$ / $200\text{--}211$; Exp05 used $3000\text{--}3002$ / $300\text{--}311$; Exp06 used $4000\text{--}4002$ / $400\text{--}411$; and Exp08 reused the Exp05 and Exp06 tuning seeds ($3000\text{--}3002$, $4000\text{--}4002$) for selection only, with fresh evaluation seeds $800\text{--}823$.
+
+\subsection{Preregistration, Endpoints, and Statistical Criteria (Exp05, Exp06, Exp08)}
+Exp05, Exp06 and Exp08 serve as our primary confirmatory evidence. All three experiments were hash-locked before evaluation: the protocol, hyperparameter grids, decision rules, and runner scripts were frozen with SHA-256 hashes in \texttt{PREREGISTRATION.md} before any evaluation stream ran (and in Exp06 and Exp08 before any tuning stream ran). The frozen protocols are public: Exp05 at \url{https://github.com/hsmazumdar/squared-neuron-online-tracking/blob/main/experiments/05_dualnorm_preregistered/PREREGISTRATION.md} and Exp06 at \url{https://github.com/hsmazumdar/squared-neuron-online-tracking/blob/main/experiments/06_dualnorm_2k_preregistered/PREREGISTRATION.md}, and Exp08 at \url{https://github.com/hsmazumdar/squared-neuron-online-tracking/blob/main/experiments/08_shared_denominator_control/PREREGISTRATION.md}. The primary endpoint is stream-average prequential clean nRMSE over the $16{,}000$ samples, with label noise $0.1$ designated primary and noiseless secondary. For paired comparisons $\Delta = A - B$ over the evaluation seeds (12 in Exp05 and Exp06, 24 in Exp08), we report $95\%$ percentile bootstrap confidence intervals ($10{,}000$ resamples, fixed RNG seed) against a predeclared equivalence margin of $\delta = 0.01$ nRMSE:
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1em]
+  \item \emph{non-inferior}: CI upper $\le +0.01$; \quad \emph{equivalent}: $\text{CI} \subset [-0.01, +0.01]$;
+  \item \emph{better beyond margin}: CI upper $< -0.01$; \quad \emph{worse beyond margin}: CI lower $> +0.01$.
+\end{itemize}
+Where the original squared-NLMS gap to \texttt{rls\_trunc} exceeds $0.01$, we compute the gap closure
+\begin{equation}
+  G(X) = \frac{\overline{\mathrm{nRMSE}}(\texttt{squared\_k1x}) - \overline{\mathrm{nRMSE}}(X)}{\overline{\mathrm{nRMSE}}(\texttt{squared\_k1x}) - \overline{\mathrm{nRMSE}}(\texttt{rls\_trunc})}.
+  \label{eq:gap}
+\end{equation}
+Abrupt-switch recovery time is defined as the first fully post-switch trailing $100$-sample window achieving clean nRMSE $\le 0.10$ (and $\le 0.20$), censored at $4{,}000$ samples if never reached. No multiplicity correction is applied; all CIs are descriptive $95\%$ intervals.
+
+% ==============================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Offline Compression and Rank-8 Local Minimum (Exp02, Exp04)}
+\label{sec:res_offline}
+
+Sanity checks confirmed exact quadratic representation: the identity $x_1 x_2 = \frac{1}{4}(x_1+x_2)^2 - \frac{1}{4}(x_1-x_2)^2$ held to $2.84\times 10^{-14}$ max absolute error ($3.44\times 10^{-15}$ relative) across $100{,}007$ inputs, and a learned 2-unit network achieved $1.48\times 10^{-8}\text{--}6.21\times 10^{-8}$ test nRMSE for $d=2$ ($7.77\times 10^{-8}\text{--}1.11\times 10^{-7}$ with 14 distractor dimensions), while a 1-unit negative control stalled at $0.675\text{--}0.777$.
+
+Across all $120/120$ offline tasks ($2{,}640$ fits), Table~\ref{tab:offline} and Figure~\ref{fig:offline} summarise the main finding: the squared-input network and rank-truncated quadratic ridge both require exactly $k = r$ units to reach test nRMSE $\le 0.10$, and they tie at equal deployed parameter counts ($17r+17$) across ranks $1\text{--}8$ under both noise levels (e.g., noisy rank 2: $0.0153$ vs.\ $0.0152$; noisy rank 8: $0.0254$ vs.\ $0.0253$). Both outperform full-quadratic ridge at low rank under noise (rank 2: $0.0153$ vs.\ $0.0276$) because fewer parameters absorb less noise, and the squared network beats ReLU MLPs in $23/25$ noiseless and $24/25$ noisy parameter-matched pairs (ReLU fails to reach $0.10$ nRMSE at ranks $4\text{--}16$ even with $4{,}609$ parameters). Shifted bounded-uniform inputs preserved the exact same ranking. Crucially, however, compression over full-quadratic ridge ($153$ params) disappears at rank $8$ ($153$ params, $304$ vs.\ $440$ ops) and reverses at rank $16$ ($289$ params, $576$ ops, and slightly higher noisy error $0.0371$ vs.\ $0.0285$).
+
+\begin{table}[t]
+\centering
+\caption{Offline benchmark (Exp02, $d=16$, 12 seeds): smallest validation-selected model reaching mean test nRMSE $\le 0.10$ (reported as width, deployed parameters, analytic inference ops, and mean clean test nRMSE).}
+\label{tab:offline}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}c c l l l l l@{}}
+\toprule
+Noise & Rank & Squared net & Rank-trunc ridge & Full quad ridge & ReLU MLP & Linear \\
+\midrule
+0 & 2 & $k=2$: 51p, 100 ops & $k=2$: 51p, 100 ops & 153p, 440 ops & $h=16$: 289p, 560 ops & unreachable \\
+  &   & ($6.37\times 10^{-8}$) & ($6.19\times 10^{-9}$) & ($1.15\times 10^{-8}$) & ($0.0473$) & (best $1.00$) \\
+0 & 8 & $k=8$: 153p, 304 ops & $k=8$: 153p, 304 ops & 153p, 440 ops & unreachable & unreachable \\
+  &   & ($0.0163$; 11/12 $\le 0.10$)$^\dagger$ & ($7.07\times 10^{-9}$) & ($1.17\times 10^{-8}$) & (best $0.166$ at $h=256$) & (best $1.01$) \\
+0.1 & 2 & $k=2$: 51p, 100 ops & $k=2$: 51p, 100 ops & 153p, 440 ops & $h=16$: 289p, 560 ops & unreachable \\
+    &   & ($0.0153$) & ($0.0152$) & ($0.0276$) & ($0.0845$) & \\
+0.1 & 8 & $k=8$: 153p, 304 ops & $k=8$: 153p, 304 ops & 153p, 440 ops & unreachable & unreachable \\
+    &   & ($0.0254$) & ($0.0253$) & ($0.0293$) & (best $0.186$ at $h=256$) & \\
+\bottomrule
+\end{tabular}%
+}
+\par\smallskip
+{\scriptsize\raggedright $^\dagger$One noiseless seed (seed 7) converged to a local minimum with test nRMSE $0.195$; the other 11 seeds reached $\sim 10^{-7}$.\par}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig1_offline_nrmse_vs_params.png}
+  \caption{Offline test nRMSE (clean targets, Gaussian inputs, mean and $95\%$ CI over 12 seeds) versus deployed parameters across true ranks $1,2,4,8,16$ at label noise $0.0$ (top) and $0.1$ (bottom). Squared-input networks (red) match rank-truncated quadratic ridge (blue) at $k=r$ and outperform ReLU MLPs (green) by an order of magnitude at low rank, except for the single noiseless rank-8 stuck seed.}
+  \label{fig:offline}
+\end{figure}
+
+\paragraph{Diagnosis of the rank-8 offline outlier.}
+In Exp02, seed 7 at rank 8 noiseless ($k=8$) converged to test nRMSE $0.195$ (max principal angle $87.5^\circ$) with learned coefficient signs $3$ positive / $5$ negative, whereas the true $Q$ had $4$ positive / $4$ negative eigenvalues. Re-running the Exp02 recipe on seed 7 with 72 fresh initialisations in Exp04 showed that $54\%$ of candidates succeeded ($<10^{-6}$): $39/41$ candidates ending with a $4/4$ sign split succeeded, whereas $0/31$ ending with any other inertia did. Because crossing $a_j = 0$ stalls the $w_j$ gradient, gradient descent from random initialisation can become trapped in a wrong-inertia local minimum (observed at $28\text{--}61\%$ per-candidate success across the other 11 rank-8 seeds). Initialising $(w_j, a_j)$ spectrally from the top-$8$ eigenpairs of full-quadratic ridge solved $18/18$ candidates, and validation MSE cleanly separates stuck ($\ge 0.0326$) from converged ($\le 5\times 10^{-13}$) fits.
+
+\subsection{Online Tracking Development and Two-Rate Ablation (Exp03, Exp04)}
+\label{sec:res_online}
+
+Exp03 (336 streams, seeds $0\text{--}11$) established that joint-normalised squared NLMS matches or outperforms truncated RLS and sliding-window ridge under continuous subspace rotation at $124\text{--}344\times$ fewer ops, but fails under eigenvalue sign flips (\texttt{eigdrift}: nRMSE $0.23\text{--}0.45$ vs.\ $0.02\text{--}0.08$ for rank-truncated baselines; noiseless mean max principal angle $54.5^\circ$ at ranks 4 and 8) and recovers $2\text{--}4\times$ more slowly after abrupt switches.
+
+Exp04 (450 streams, fresh seeds $200\text{--}211$) confirmed the rotation advantage on fresh seeds, added full-quadratic NLMS (\texttt{fq\_nlms}) and the \texttt{mixed} scenario, and tested a two-rate sweep updating $W$ every $P \in \{1, 4, 16, 64, 256\}$ samples while updating $(c,v,a)$ every sample with their own normaliser:
+\begin{itemize}[leftmargin=1.5em,itemsep=0.15em]
+  \item \textbf{$P=1$ is necessary under rotation:} Lowering the $W$ update frequency to $P=4$ degraded rotation tracking beyond the $0.01$ margin in $11/12$ conditions (and $12/12$ for $P \ge 16$), while offering only minor amortised savings ($254 \to 196$ ops at rank 2; $704 \to 480$ at rank 8). Accumulating $W$ gradients over $P$ steps preserved accuracy but cost $O(kd)$ per sample ($269$ vs.\ $252$ ops at rank 2), saving no arithmetic.
+  \item \textbf{Decoupled coefficient updates drive the sign-change fix:} At $P=1$, giving $(c,v,a)$ their own step size and normaliser, separate from $W$, closed $86\text{--}106\%$ of the \texttt{eigdrift} gap to truncated RLS across ranks $2,4,8$ (and $50\text{--}79\%$ on \texttt{mixed} at ranks $2\text{--}4$, though none at rank 8). Exp08 (Section~\ref{sec:exp08}) later attributes most of this to the separate step size rather than the separate normaliser.
+  \item \textbf{Frozen projections:} Adapting only $(c,v,a)$ succeeded under pure \texttt{eigdrift} at ranks 2 and 4 (rank 2 noisy: $0.067$ vs.\ truncated RLS $0.089$, at $177$ vs.\ $86{,}699$ ops), degraded on noisy rank 8 ($0.169\,[0.116, 0.238]$), and failed completely whenever directions moved ($0.57\text{--}0.93$).
+\end{itemize}
+Table~\ref{tab:ops} details the exact per-sample operation breakdown and persistent state memory for the primary online methods.
+
+\begin{table}[t]
+\centering
+\caption{Analytic per-sample operation counts (predict + update, amortised refits/truncations) and persistent state memory (floats) at $d=16$ (\texttt{rotate\_fast}, noise $0.1$, Exp05; \texttt{rt\_win} reflects Exp05 $R=10$ and Exp06 $R=5$ in footnote).}
+\label{tab:ops}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}c l r r r r r r r@{}}
+\toprule
+Rank & Method & Total ops & Adds & Mults & Sq. & Divs & Cmp & State floats \\
+\midrule
+2
+ & \texttt{squared\_k1x} & 252 & 121 & 108 & 22 & 1.0 & 0.0 & 51 \\
+ & \texttt{dual\_k1x}    & 254 & 121 & 109 & 22 & 2.0 & 0.0 & 51 \\
+ & \texttt{dual\_k2x}    & 404 & 191 & 183 & 28 & 2.0 & 0.0 & 85 \\
+ & \texttt{fq\_nlms}     & 1,053 & 459 & 425 & 168 & 1.0 & 0.0 & 153 \\
+ & \texttt{rls\_trunc}   & 86,699 & 37,237 & 49,443 & 18 & 1.0 & 0.0 & 11,985 \\
+ & \texttt{rt\_win}$^\dagger$ & 317,054 & 159,384 & 157,519 & 134 & 17.2 & 0.0 & 20,485 \\
+\midrule
+4
+ & \texttt{squared\_k1x} & 402 & 191 & 182 & 28 & 1.0 & 0.0 & 85 \\
+ & \texttt{dual\_k1x}    & 404 & 191 & 183 & 28 & 2.0 & 0.0 & 85 \\
+ & \texttt{dual\_k2x}    & 704 & 331 & 331 & 40 & 2.0 & 0.0 & 153 \\
+ & \texttt{fq\_nlms}     & 1,053 & 459 & 425 & 168 & 1.0 & 0.0 & 153 \\
+ & \texttt{rls\_trunc}   & 86,767 & 37,268 & 49,477 & 20 & 1.0 & 0.0 & 12,019 \\
+ & \texttt{rt\_win}$^\dagger$ & 324,782 & 163,247 & 161,283 & 236 & 17.4 & 0.0 & 20,519 \\
+\midrule
+8
+ & \texttt{squared\_k1x} & 702 & 331 & 330 & 40 & 1.0 & 0.0 & 153 \\
+ & \texttt{dual\_k1x}    & 704 & 331 & 331 & 40 & 2.0 & 0.0 & 153 \\
+ & \texttt{dual\_k2x}    & 1,304 & 611 & 627 & 64 & 2.0 & 0.0 & 289 \\
+ & \texttt{fq\_nlms}     & 1,053 & 459 & 425 & 168 & 1.0 & 0.0 & 153 \\
+ & \texttt{rls\_trunc}   & 86,902 & 37,332 & 49,545 & 24 & 1.0 & 0.0 & 12,087 \\
+ & \texttt{rt\_win}$^\dagger$ & 341,543 & 171,623 & 169,462 & 440 & 17.8 & 0.0 & 20,587 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\scriptsize\raggedright $^\dagger$\texttt{rt\_win} cost varies with tuned $(W,R)$: $158{,}633\text{--}341{,}543$ ops in Exp05 ($R \ge 10$) and $556{,}743\text{--}635{,}083$ ops in Exp06 (where $R=5$ was selected in all 30 cells), with $15{,}249\text{--}20{,}587$ state floats.\par}
+\end{table}
+
+\subsection{Preregistered Confirmation of Dual-Normalised Squared NLMS (Exp05)}
+\label{sec:res_exp05}
+
+All $450/450$ tasks in Exp05 (eval seeds $300\text{--}311$) completed with zero errors and zero diverged selected evaluation runs (three non-selected RLS configurations diverged). Figure~\ref{fig:pareto} displays the error-versus-ops Pareto frontier at label noise $0.1$, and Figure~\ref{fig:gap} plots gap closure $G$ across \texttt{eigdrift} and \texttt{mixed}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig2_pareto_error_vs_ops_noise0.1.png}
+  \caption{Error-versus-cost Pareto frontier (Exp05, label noise $0.1$): stream-average clean nRMSE vs.\ estimated scalar ops/update across all five scenarios and ranks $r \in \{2,4,8\}$ (circles, squares, triangles). Dual-normalised squared NLMS (\texttt{dual\_k1x}, brown) occupies the low-cost Pareto frontier across rotation, abrupt, and sign-change scenarios, $1.5\text{--}4.1\times$ cheaper than full-quadratic NLMS (black) and $>120\times$ cheaper than truncated RLS (green).}
+  \label{fig:pareto}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/fig3_gap_closure.png}
+  \caption{Gap closure $G$ relative to truncated RLS across \texttt{eigdrift} and \texttt{mixed} scenarios (Exp05, ranks $2,4,8$, label noise $0$ and $0.1$). Dual-normalised squared NLMS ($k=r$, brown) closes $86\text{--}102\%$ of the sign-change gap in \texttt{eigdrift}, but drops sharply in \texttt{mixed} at ranks 4 and 8. The wider $k=2r$ variant (orange) maintains high gap closure on noisy \texttt{mixed} drift.}
+  \label{fig:gap}
+\end{figure}
+
+Mechanical evaluation of the Exp05 preregistered criteria (label noise $0.1$ primary) confirmed the rotation and lightweight-baseline advantages while delineating the sign-change boundary:
+\begin{itemize}[leftmargin=1.5em,itemsep=0.2em]
+  \item \textbf{P2 (Rotation preserved) --- PASS ($6/6$):} \texttt{dual\_k1x} improved upon \texttt{squared\_k1x} in all six noisy rotation cells by $-0.0031$ to $-0.0117$ nRMSE (e.g., \texttt{rotate\_fast} rank 4: $0.085$ vs.\ $0.097$, $\Delta = -0.0117\,[-0.0144, -0.0090]$).
+  \item \textbf{P3 (Versus full-quadratic NLMS) --- PASS ($9/9$):} Across all nine noisy \texttt{rotate\_slow}, \texttt{rotate\_fast}, and \texttt{eigdrift} cells, \texttt{dual\_k1x} was non-inferior to \texttt{fq\_nlms} at $4.1\times$, $2.6\times$, and $1.5\times$ fewer ops (ranks $2,4,8$). Its error was lower, with the $95\%$ CI entirely below zero, in $8/9$ cells, and lower beyond the $0.01$ margin in $7/9$ (largest: $-0.0619\,[-0.0646, -0.0591]$ in \texttt{rotate\_fast} rank 2; \texttt{eigdrift} rank 4: $-0.0151\,[-0.0237, -0.0055]$). \texttt{eigdrift} rank 8 was equivalent within the margin ($+0.0031\,[-0.0027, +0.0096]$).
+  \item \textbf{P4 (Secondary: rotation vs.\ truncated RLS) --- PASS ($6/6$):} \texttt{dual\_k1x} was equivalent within $\pm 0.01$ to \texttt{rls\_trunc} in all six noisy rotation cells ($\Delta$ from $-0.0071$ to $+0.0040$) at $341\times$, $215\times$, and $123\times$ fewer ops and $235\times$, $141\times$, and $79\times$ less state memory.
+  \item \textbf{P1 (Sign-change confirmation) --- NOT confirmed as preregistered:} Gap closure replicated Exp04 closely ($G = 0.993, 0.955, 0.860$ at ranks $2,4,8$ noisy; noiseless $1.016, 0.975, 0.857$). However, strict $0.01$-nRMSE non-inferiority to \texttt{rls\_trunc} under noise $0.1$ failed: rank 2 was inconclusive ($0.073$ vs.\ $0.071$, $\Delta = +0.0014\,[-0.0074, +0.0145]$), rank 4 overlapped the margin ($0.083$ vs.\ $0.070$, $+0.0121\,[+0.0036, +0.0214]$), and rank 8 was worse beyond the margin ($0.099$ vs.\ $0.077$, $+0.0213\,[+0.0165, +0.0256]$).
+  \item \textbf{P5 (Mixed drift replication):} \texttt{dual\_k1x} closed $78.4\%$ (noisy) / $86.0\%$ (noiseless) of the gap at rank 2, $45.4\%$ / $63.1\%$ at rank 4, and $-15.1\%$ / $-4.9\%$ (none) at rank 8, replicating Exp04's degradation with rank.
+\end{itemize}
+
+\subsection{Failure Dynamics: Sign Change, Mixed Drift, and Abrupt Recovery}
+\label{sec:res_failure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig4_curves_eigdrift_noise0.1.png}
+  \caption{Rolling clean nRMSE ($200$-sample blocks, mean over 12 seeds) during \texttt{eigdrift} at label noise $0.1$ (Exp05). The target eigenvalue $\lambda_1$ crosses zero at sample $4{,}000$. Original squared NLMS (red) did not recover within the observed stream after the sign flip, whereas \texttt{dual\_k1x} (brown) recovers closely toward truncated RLS (green).}
+  \label{fig:eigdrift_curves}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig5_curves_mixed_noise0.1.png}
+  \caption{Rolling clean nRMSE during \texttt{mixed} drift (simultaneous fast rotation and eigenvalue sign flip) at label noise $0.1$ (Exp05). At ranks 4 and 8, \texttt{dual\_k1x} (brown) fails to recover fully after sample $4{,}000$, while \texttt{dual\_k2x} (orange) tracks closely alongside truncated RLS (green).}
+  \label{fig:mixed_curves}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/fig7_recovery_abrupt_noise0.1.png}
+  \caption{Post-switch recovery time in \texttt{abrupt} drift at label noise $0.1$ (Exp05, mean of per-seed censored means over 36 switches). Dual-normalised squared NLMS recovers faster than original squared NLMS and full-quadratic NLMS, but remains slower than truncated RLS and best sliding window at ranks 4 and 8.}
+  \label{fig:abrupt_recovery}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig9_sign_change_mechanism.png}
+  \caption{Sign-change trajectory for one representative stream (Exp05 \texttt{eigdrift}, rank 4, label noise $0.1$, evaluation seed 300, tuning-selected step sizes), unit tracking the flipping eigenvector $u_1$. (a) Effective unit strength $a_j\|w_j\|_2^2$ and the true $\lambda_1(t)$. (b) Alignment $|\cos(w_j, u_1)|$ (solid) and largest principal angle between the recovered and true rank-4 subspaces divided by $90^\circ$ (dotted). (c) Coefficient step $\mu_a/g$ (200-sample means). Joint normalisation in red, dual normalisation in brown; the grey line marks the zero crossing.}
+  \label{fig:mechanism}
+\end{figure}
+
+Figure~\ref{fig:eigdrift_curves} shows the error around the zero crossing at sample $4{,}000$: original squared NLMS rises to $\approx 0.23\text{--}0.45$ and did not recover within the observed stream, whereas \texttt{dual\_k1x} crosses smoothly and tracks near \texttt{rls\_trunc}, leaving a modest transient that grows with rank. To examine why, Figure~\ref{fig:mechanism} re-runs one representative Exp05 stream with the Exp05 code and logs the unit that tracks the flipping eigenvector $u_1$. Because the $w_j$ need not remain orthogonal, a fitted coefficient $a_j$ is not in general an eigenvalue of $\hat{Q} = \sum_j a_j w_j w_j^\top$; we therefore track the effective unit strength $a_j \|w_j\|_2^2$ (which equals an eigenvalue only when the $w_j$ are mutually orthogonal), the alignment $|\cos(w_j, u_1)|$, and the largest principal angle between the top-$r$ eigenspace of $\hat{Q}$ and the true subspace. Around the crossing (samples $3{,}500\text{--}4{,}500$) the joint coefficient step $\mu/g_t$ averaged $0.006$, against $0.019$ for $\mu_a/g_{c,t}$ in the dual model. The joint model's $a_j$ barely moved ($0.94$ at sample $4{,}000$, $0.93$ at the end); instead its effective strength decayed through $\|w_j\|_2^2$ ($0.039$ at sample $4{,}000$, $0.0008$ at $6{,}000$), after which $|\cos(w_j, u_1)|$ fell to $0.13$ and the largest principal angle rose to $82^\circ$ (sample $6{,}000$); the projection vectors also lost orthogonality (largest pairwise $|\cos|$ up to $0.92$). With dual normalisation, $a_j$ changed sign between samples $5{,}000$ and $6{,}000$ while $w_j$ stayed aligned ($|\cos(w_j,u_1)| \ge 0.999$, largest principal angle $\le 3.1^\circ$ throughout), and $a_j\|w_j\|_2^2$ followed $\lambda_1(t)$. These observations are consistent with, but do not prove, the mechanism in Section~\ref{sec:model}: a coefficient step that is small relative to the projection step (here because one step size and a joint denominator inflated by the projection-derivative term serve all parameters) lets the sign error be absorbed by shrinking $w_j$, after which both prediction derivatives are small and the unit cannot regrow with the opposite sign; a larger, decoupled coefficient step lets $a_j$ itself carry the sign change. Exp08 (Section~\ref{sec:exp08}) shows that most of this larger step can be obtained with a separate $\mu_a$ under the shared denominator; the separate denominator contributes a smaller residual benefit. Under \texttt{mixed} drift (Figure~\ref{fig:mixed_curves}), however, the subspace rotates away while $a_j$ passes through zero; at ranks 4 and 8, \texttt{dual\_k1x} loses the rotating direction and finishes well above both \texttt{fq\_nlms} and \texttt{rls\_trunc}.
+
+Under noisy \texttt{abrupt} switches (Figure~\ref{fig:abrupt_recovery}), \texttt{dual\_k1x} reached trailing-$100$ nRMSE $\le 0.10$ in $508 / 925 / 1{,}611$ samples at ranks $2/4/8$ in Exp05 ($457 / 817 / 1{,}449$ in Exp06; $0/36$ unrecovered switches), outperforming both original squared NLMS and full-quadratic NLMS ($2{,}530\text{--}2{,}852$ samples, with $3\text{--}10$ of $36$ switches unrecovered). Nonetheless, first-order squared NLMS recovered $1.1\text{--}2.6\times$ more slowly than \texttt{rls\_trunc} ($400 / 505 / 565$ in Exp06; $471 / 501 / 571$ in Exp05) and \texttt{rt\_win} ($397 / 361 / 1{,}087$ in Exp06), with the recovery gap widening with rank. At the looser $0.20$ threshold (Exp06), \texttt{dual\_k1x} required $324 / 537 / 877$ samples and \texttt{dual\_k2x} $312 / 476 / 743$, versus $294 / 400 / 422$ for \texttt{rls\_trunc}.
+
+\subsection{Preregistered Confirmation of Wider Dual-Normalised Model (\texorpdfstring{$k=2r$}{k=2r}) and Negative Result for Re-Seeding (Exp06)}
+\label{sec:res_exp06}
+
+Exp05 identified two leads for \texttt{mixed} drift: widening dual-normalised squared NLMS to $k=2r$ (\texttt{dual\_k2x}, which reached $0.102$ and $0.119$ at ranks 4 and 8 in Exp05), and evaluating stalled-unit re-seeding on a fair step-size grid (in Exp05, \texttt{fix\_resid} failed safety criterion F2 largely because its $\mu_a$ grid omitted \texttt{dual\_k1x}'s selected values). Exp06 preregistered both hypotheses on 12 fresh evaluation seeds ($400\text{--}411$; tuning seeds $4000\text{--}4002$) with an extended 56-point $(\mu_a, \mu_w)$ grid shared identically across \texttt{dual\_k1x}, \texttt{dual\_k2x}, \texttt{fix\_k1x}, and \texttt{fix\_k2x}. All $90/90$ tuning and $360/360$ evaluation tasks completed with zero errors and zero diverged evaluation runs (one tuning configuration diverged and was excluded). Figure~\ref{fig:exp06_forest} shows the preregistered paired contrasts; the preregistered criteria C1--C4, the complete primary table (Table~\ref{tab:exp06}) and the per-criterion detail are in Supplementary Section~\ref{app:exp06}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.72\linewidth]{figures/fig8_exp06_forest_primary_contrasts_noise0.1.png}
+  \caption{Preregistered Exp06 primary contrasts at label noise $0.1$ (paired $\Delta$ nRMSE, mean and $95\%$ bootstrap CI over 12 fresh seeds $400\text{--}411$; vertical dotted lines mark the $\pm 0.01$ equivalence margin; green indicates CI upper $\le +0.01$). \texttt{dual\_k2x} matches truncated RLS within $0.01$ on \texttt{mixed} drift at ranks 4 and 8 and preserves rotation ($6/6$), whereas stalled-unit re-seeding (\texttt{fix\_k1x}, \texttt{fix\_k2x}) fails on the full grid.}
+  \label{fig:exp06_forest}
+\end{figure}
+
+In summary (details in Supplementary Section~\ref{app:exp06}): \textbf{C1} (\texttt{dual\_k2x} non-inferior to \texttt{rls\_trunc} on \texttt{eigdrift} and \texttt{mixed} at ranks 4 and 8) failed overall ($2/4$) but passed on \texttt{mixed} drift at rank 4 ($0.0975$ vs.\ $0.0936$, $\Delta = +0.0039\,[+0.0018, +0.0060]$, $123\times$ fewer ops) and rank 8 ($0.1166$ vs.\ $0.1097$, $\Delta = +0.0069\,[+0.0041, +0.0096]$, $67\times$ fewer); widening did not close pure \texttt{eigdrift} at ranks 4 and 8 ($+0.0076$ and $+0.0342$). \textbf{C2} (rotation preserved under $k=2r$) passed ($6/6$, at most $+0.0013$ nRMSE). \textbf{C3} (\texttt{dual\_k2x} versus \texttt{fq\_nlms} on both error and cost) failed ($7/12$): the error was lower in $14/15$ noisy cells, but the cost advantage reverses at rank 8 ($1{,}304$ vs.\ $1{,}053$ ops). \textbf{C4} (stalled-unit re-seeding on a fair grid) failed and is reported as a negative result. The \texttt{mixed}-drift match holds under label noise $0.1$, where RLS is limited by the noise floor; on noiseless streams \texttt{dual\_k2x} had about twice the error of \texttt{rls\_trunc} ($0.081/0.074/0.107$ vs.\ $0.038/0.040/0.044$).
+
+\subsection{Shared-Denominator, Separate-Step-Size Control (Exp08)}
+\label{sec:exp08}
+Dual normalisation changes two things at once: the coefficient update gets its own denominator $g_{c,t}$ and its own step size $\mu_a$. To separate the two, Exp08 compares it with the shared-denominator blockwise variant \texttt{shared\_sep}~\eqref{eq:gam_shared}, which keeps the joint denominator $g_t$ of~\eqref{eq:g_joint} for all parameters but uses separate step sizes. With $\mu_a = \mu_w$ it reproduces the original squared NLMS (maximum squared-error difference $3.8\times 10^{-12}$), and it differs from the dual-normalised model \emph{only} in the denominator of the coefficient step ($g_t$ instead of $g_{c,t}$); the $W$ update is identical. Both models were tuned on the same 56-point $(\mu_a, \mu_w)$ grid and the same six tuning seeds (the Exp05 and Exp06 tuning seeds), and evaluated on 24 fresh seeds ($800\text{--}823$) at label noise $0.1$, over full $16{,}000$-sample streams, with the protocol hash-locked before any tuning or evaluation stream ran. All $330$ tasks completed without errors, and no selected configuration diverged on any evaluation seed. The preregistered hypotheses were H1, that the separate denominator is better beyond the margin in every sign-change condition (\texttt{eigdrift} at $k=r$ and $k=2r$, \texttt{mixed} at $k=2r$), and H2, that the two models are equivalent under rotation. Table~\ref{tab:exp08} gives the results.
+
+\begin{table}[t]
+\centering
+\caption{Exp08 shared-denominator control (label noise $0.1$, 24 fresh evaluation seeds $800\text{--}823$): stream-average clean nRMSE, mean. sq: one step size, one shared denominator; shared: separate $\mu_a, \mu_w$, one shared denominator; dual: separate $\mu_a, \mu_w$ and separate denominators. $\Delta$ = dual $-$ shared, with paired $95\%$ bootstrap CI; margin $0.01$. $F$: fraction of the sq-to-dual gap closed by shared (only where the gap exceeds $0.01$). Full-quad NLMS and RLS + trunc are reference rows on the same seeds. In the sign-change, $k=2r$, $r=8$ row the dual setting chosen on the tuning seeds was a high-variance near-tie (see text).}
+\label{tab:exp08}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l c r r r l r r r@{}}
+\toprule
+Scenario & $k$ & sq & shared & dual & $\Delta$ (dual $-$ shared) [95\% CI] & $F$ & Full-quad NLMS & RLS + trunc \\
+\midrule
+\texttt{rot\_slow}, $r=2$ & $r$ & 0.0467 & 0.0433 & 0.0432 & $-0.0001\;[-0.0001, -0.0001]$ & -- & 0.0686 & 0.0417 \\
+\texttt{rot\_slow}, $r=4$ & $r$ & 0.0597 & 0.0521 & 0.0521 & $-0.0001\;[-0.0001, -0.0000]$ & -- & 0.0691 & 0.0494 \\
+\texttt{rot\_slow}, $r=8$ & $r$ & 0.0630 & 0.0587 & 0.0586 & $-0.0001\;[-0.0001, -0.0000]$ & -- & 0.0695 & 0.0543 \\
+\texttt{rot\_fast}, $r=2$ & $r$ & 0.0761 & 0.0670 & 0.0669 & $-0.0001\;[-0.0001, -0.0001]$ & -- & 0.1271 & 0.0744 \\
+\texttt{rot\_fast}, $r=4$ & $r$ & 0.0980 & 0.0853 & 0.0853 & $-0.0000\;[-0.0000, +0.0000]$ & 1.00 & 0.1311 & 0.0886 \\
+\texttt{rot\_fast}, $r=8$ & $r$ & 0.1105 & 0.1021 & 0.1021 & $-0.0000\;[-0.0000, +0.0000]$ & -- & 0.1305 & 0.0999 \\
+\midrule
+\texttt{eigdrift}, $r=2$ & $r$ & 0.2736 & 0.0839 & 0.0628 & $-0.0211\;[-0.0221, -0.0202]$ & 0.90 & 0.1090 & 0.0724 \\
+\texttt{eigdrift}, $r=4$ & $r$ & 0.3275 & 0.0968 & 0.0768 & $-0.0200\;[-0.0217, -0.0180]$ & 0.92 & 0.0952 & 0.0681 \\
+\texttt{eigdrift}, $r=8$ & $r$ & 0.2191 & 0.1803 & 0.1412 & $-0.0392\;[-0.0472, -0.0308]$ & 0.50 & 0.0951 & 0.0743 \\
+\texttt{eigdrift}, $r=4$ & $2r$ & 0.1045 & 0.0985 & 0.0786 & $-0.0199\;[-0.0216, -0.0179]$ & 0.23 & 0.0952 & 0.0681 \\
+\texttt{eigdrift}, $r=8$ & $2r$ & 0.1104 & 0.1007 & 0.1424 & $+0.0417\;[+0.0173, +0.0700]$ & -- & 0.0951 & 0.0743 \\
+\midrule
+\texttt{mixed}, $r=4$ & $2r$ & 0.1132 & 0.0989 & 0.0988 & $-0.0001\;[-0.0001, +0.0000]$ & 1.00 & 0.1397 & 0.0946 \\
+\texttt{mixed}, $r=8$ & $2r$ & 0.1259 & 0.1161 & 0.1161 & $+0.0000\;[-0.0000, +0.0000]$ & -- & 0.1394 & 0.1095 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+The results separate the two changes cleanly:
+\begin{itemize}[leftmargin=1.5em,itemsep=0.2em]
+  \item \textbf{H2 (rotation equivalence) --- PASS ($6/6$):} Under \texttt{rotate\_slow} and \texttt{rotate\_fast}, \texttt{shared\_sep} and the dual-normalised model were equivalent in all six conditions ($|\Delta| \le 0.0001$ nRMSE). Both improved on the original squared NLMS in every rotation cell ($-0.003$ to $-0.013$, all CIs below zero; beyond the margin only at \texttt{rotate\_fast} rank 4), so the shared-denominator control reproduced the rotation benefit within the predeclared equivalence margin. In this regime both models select a very small $\mu_a$, and the coefficient block barely adapts.
+  \item \textbf{H1 (separate denominator helps under sign change) --- PARTIALLY SUPPORTED ($4/7$):} The dual-normalised model was better than \texttt{shared\_sep} beyond the margin in all three \texttt{eigdrift} conditions at $k=r$ ($\Delta = -0.021$, $-0.020$ and $-0.039$ at ranks $2,4,8$) and at $k=2r$, rank 4 ($-0.020$). The two were equivalent on \texttt{mixed} drift at $k=2r$, ranks 4 and 8 ($|\Delta| \le 0.0001$). At \texttt{eigdrift}, $k=2r$, rank 8 the dual-normalised model was worse beyond the margin ($+0.042\,[+0.017, +0.070]$). A post hoc check, not part of the preregistered analysis, traces this to a near-tie in tuning: the selected dual setting ($\mu_a = 0.6$, $\mu_w = 0.03$) was only $1.2\%$ better than the runner-up on the tuning seeds but scored $0.142$ on evaluation with a bimodal spread across seeds ($0.086\text{--}0.325$), whereas the runner-up ($\mu_a = 0.003$, $\mu_w = 0.6$) scored $0.101$, the same as \texttt{shared\_sep}. As preregistered, the cell still counts as contrary.
+  \item \textbf{How much of the gap the step size closes:} At $k=r$ under sign change, \texttt{shared\_sep} closed $F = 0.90$, $0.92$ and $0.50$ of the gap between the original squared NLMS and the dual-normalised model at ranks $2,4,8$ (paired bootstrap CIs $[0.88, 0.92]$, $[0.91, 0.93]$, $[0.28, 0.61]$). In the preregistered sensitivity grid, which lets \texttt{shared\_sep} raise $\mu_a$ to $2.5$, $F$ at rank 8 rose to $0.89$, the rank-8 contrast shrank to $-0.008\,[-0.011, -0.005]$ (non-inferior, not beyond the margin), and H1 dropped to $3/7$. In the primary grid \texttt{shared\_sep} selected the top edge $\mu_a = 1.0$ in all four of these sign-change cells.
+  \item \textbf{Reference baselines on the fresh seeds:} Under rotation the dual-normalised model again matched truncated RLS within $\pm 0.01$ in $6/6$ conditions ($\Delta$ from $-0.0075$ to $+0.0043$) and was better than full-quadratic NLMS beyond the margin in $6/6$. Under sign change at $k=r$ it was better than full-quadratic NLMS at rank 2 ($-0.046$) and rank 4 ($-0.018$), but at rank 8 it was clearly worse than both full-quadratic NLMS ($+0.046\,[+0.022, +0.074]$) and truncated RLS ($+0.067\,[+0.042, +0.095]$); the $k=2r$ model was no better there ($+0.047$, $+0.068$). On \texttt{mixed} drift at $k=2r$ it was again non-inferior to truncated RLS at ranks 4 and 8 ($+0.0042$, $+0.0066$), replicating Exp06.
+\end{itemize}
+The second normaliser therefore gives a modest benefit when coefficient signs reverse: it improved nRMSE by $0.020\text{--}0.039$ in four conditions (the three $k=r$ \texttt{eigdrift} cells and \texttt{eigdrift} rank 4 at $k=2r$), was equivalent on \texttt{mixed} drift at $k=2r$, and was worse in one cell. The shared-denominator control reproduced the rotation benefit within the predeclared equivalence margin and closed most of the sign-change gap at $k=r$. One explanation consistent with the selected settings, though not tested directly, is that \texttt{shared\_sep} can offset the average shrinkage of the coefficient step by the joint denominator (mean $g_{c,t}/g_t$ of $0.16\text{--}0.37$ in the selected configurations) with a larger $\mu_a$, but not its per-sample fluctuation as units grow, collapse and change sign. The rank-8 sign-change result on these seeds is weaker than in Exp05 (where the dual-normalised model was equivalent to full-quadratic NLMS, $+0.0031$, and $+0.021$ behind truncated RLS on seeds $300\text{--}311$) and in Exp06 ($0.108$ versus $0.095$ for full-quadratic NLMS on seeds $400\text{--}411$); the dual setting selected there is the same high-variance regime (fast coefficient step, slow projection step) as in the contrary $k=2r$ cell, so rank-8 sign-change numbers are sensitive to step-size selection. Both results are reported; rank-8 sign change is a weak spot of the method.
+
+\subsection{Frozen-Configuration Generalisation (Exp09)}
+\label{sec:exp09}
+All results above select step sizes separately for each scenario, rank and noise level, which assumes that the drift regime is known in advance. Exp09 removes that assumption; its protocol, grids, selection rules and analysis script were hash-locked before any development or evaluation stream was run. For each method and rank, one configuration was chosen on pooled development streams (4 seeds per cell) spanning six drift regimes (the five regimes of Exp04--Exp08 plus \texttt{switching}: four unannounced $4{,}000$-sample segments of fast rotation, slow rotation, sign flip and a subspace jump, in random order) and four input types (iid; correlated with condition number $10$--$30$; vector AR(1) with $\rho=0.9$; both). The configuration was then frozen and evaluated on $20$ fresh seeds in each of the $72$ cells ($6$ regimes $\times$ $4$ input types $\times$ ranks $2,4,8$; $d=16$, label noise $0.1$). Table~\ref{tab:exp09} gives the pooled results; no evaluation run diverged.
+
+\begin{table}[t]
+\centering
+\caption{Exp09 frozen-configuration generalisation (synthetic; $72$ cells, $20$ fresh evaluation seeds each). One configuration per method and rank was selected on pooled development streams and frozen. Pooled: stream-average clean nRMSE, equal-weight mean over cells, with stratified 95\% bootstrap CI. Regret: frozen minus per-scenario-tuned nRMSE. Cells vs.\ FQ: better / tied / worse than full-quadratic NLMS at the $0.01$ margin.}
+\label{tab:exp09}
+\small
+\begin{tabular}{@{}l r l r l@{}}
+\toprule
+Method & Ops ($r=2/4/8$) & Pooled nRMSE [CI] & Regret & Cells vs.\ FQ \\
+\midrule
+persistence & 0 & 1.021 [1.021, 1.022] & -- & 0/0/72 \\
+static (warm start only) & 100/168/304 & 1.150 [1.142, 1.158] & -- & 0/0/72 \\
+linear NLMS & 101 & 0.902 [0.901, 0.902] & 0.079 & 0/0/72 \\
+\texttt{sq\_k1x} & 252/402/702 & 0.220 [0.218, 0.222] & 0.021 & 16/18/38 \\
+\texttt{shared\_k1x} & 253/403/703 & 0.212 [0.210, 0.215] & 0.053 & 28/12/32 \\
+\texttt{dual\_k1x} & 254/404/704 & 0.197 [0.195, 0.200] & 0.048 & 17/20/35 \\
+\texttt{shared\_k2x} & 403/703/1,303 & 0.131 [0.129, 0.134] & 0.005 & 48/24/0 \\
+\texttt{dual\_k2x} & 404/704/1,304 & 0.131 [0.129, 0.134] & 0.007 & 48/24/0 \\
+\texttt{fq\_nlms} & 1,053 & 0.163 [0.162, 0.164] & 0.003 & -- \\
+\texttt{rls\_trunc} & 86,699--86,902 & 0.154 [0.153, 0.155] & 0.009 & 39/20/13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At width $k=r$ a single frozen configuration did not generalise, and all three preregistered hypotheses failed for both variants. Pooled over the $72$ cells, the frozen dual-normalised model was $+0.034$ $[+0.032, +0.037]$ nRMSE behind full-quadratic NLMS and non-inferior in $24/72$ cells (G1 required both a pooled CI upper bound below $+0.01$ and $\ge 58$ cells; shared-denominator: $+0.049$, $33/72$). Under rotation it was equivalent to truncated RLS in $4/24$ cells (G2 required $\ge 18$; shared-denominator $6/24$, although its pooled rotation difference, $-0.004$, lay inside the margin). Its regret over per-scenario tuning was $0.048$ (shared-denominator $0.053$) against $0.003$ for full-quadratic NLMS (G3). The losses come mainly from sign change, mixed drift and regime switching (pooled nRMSE $0.21$--$0.30$ versus $0.11$--$0.19$ for full-quadratic NLMS). At width $2r$ (secondary hypotheses) the frozen model passed G1: pooled $\Delta = -0.032$ $[-0.034, -0.029]$ versus full-quadratic NLMS, non-inferior in $63/72$ (dual) and $64/72$ (shared) cells and worse in none, with the lowest pooled nRMSE of all methods. It failed G2 ($5/24$ equivalent cells, mostly because it was better than truncated RLS beyond the margin in $10/24$; worse in $5/24$) and G3 (regret $0.005$--$0.007$ versus $0.003$). Correlated and autocorrelated inputs did not degrade the squared models relative to iid inputs (\texttt{dual\_k2x}: $0.137$, $0.139$, $0.125$ and $0.124$ for iid, correlated, AR(1) and both). With per-rank selection, frozen \texttt{shared\_k1x} and \texttt{dual\_k1x} were not equivalent (G4: $\Delta = +0.015$ $[+0.012, +0.018]$), mainly because the rank-2 dual configuration selected on the development streams sat on the grid edge ($\mu_w = 2.5$); with one configuration across ranks they were equivalent ($\Delta = -0.001$). These are synthetic robustness results; a real chronological stream remains untested. The protocol, results and report are at \url{https://github.com/hsmazumdar/squared-neuron-online-tracking/tree/main/experiments/09_frozen_config_generalisation}.
+
+\subsection{Fixed-Point Word-Length Study, FPGA Implementation, and Cost Evidence}
+\label{sec:res_fpga}
+
+To evaluate hardware feasibility on a low-cost FPGA (Papilio Pro, Xilinx Spartan-6 XC6SLX9-2TQG144), we implemented a bit-exact fixed-point reference model and micro-sequenced Verilog RTL cores (\texttt{sqnlms\_core.v}) for rank $k=2$, $d=16$, comparing original squared NLMS (\texttt{sq}), dual-normalised squared NLMS (\texttt{dual}), the shared-denominator variant (\texttt{shared\_sep}), and full-quadratic NLMS (\texttt{fq}). All state and intermediate registers use signed $\mathrm{WD}$-bit fixed point with $F = \mathrm{WD} - 8$ fractional bits (range $\pm 128$) and an exact $(2\,\mathrm{WD} + 8)$-bit accumulator with round-half-up and saturation. Rather than instantiating a hardware divider, normalisation uses a compact reciprocal unit: a priority encoder finds the leading one of $G \ge 1$, a barrel shifter extracts a Q1.16 mantissa, a $64 \times 17$-bit ROM supplies an initial estimate $r_0$, and one Newton--Raphson iteration (two $17\times 18$ multiplies) refines $r_1$ in $7$ core cycles (\texttt{sq}, \texttt{shared\_sep} and \texttt{fq} invoke one reciprocal per update; \texttt{dual} invokes two).
+
+A word-length sweep over $\mathrm{WD} \in \{18, 20, 24, 28, 32\}$ on full $16{,}000$-sample streams (Exp04 seeds $200\text{--}201$, noise $0.1$) showed that $\mathrm{WD}=18$ incurred $+0.014\text{--}0.017$ nRMSE penalty, $\mathrm{WD}=20$ incurred $+0.0008\text{--}0.0011$, and $\mathrm{WD}=24$ ($F=16$, 56-bit accumulator) matched floating point to within $\pm 10^{-5}$ nRMSE across all stable runs (\texttt{sq}/\texttt{dual} \texttt{rotate\_fast}: $+0.00001$; \texttt{dual} \texttt{eigdrift}: $-0.00001$; \texttt{fq}: $-0.00000$), with zero saturation events and zero divergences. (The unstable \texttt{sq} \texttt{eigdrift} trajectory is chaotic in float, so rounding shifts its path erratically.)
+
+\begin{table}[t]
+\centering
+\caption{Cost evidence for the $k=2$, $d=16$ cores ($\mathrm{WD}=24$, $F=16$), by type: analytic scalar operation counts of the floating-point algorithms, cycle counts from bit-exact RTL simulation and from the Papilio Pro board, vendor estimates from Xilinx ISE 14.7 (utilisation, timing and vectorless XPower power), and board bit-exactness. Units are in the column headers; time and energy are per predict-and-update.}
+\label{tab:fpga}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l r r r r r l l l r r@{}}
+\toprule
+ & Analytic & Simulation & \multicolumn{3}{c}{Papilio Pro board} & \multicolumn{3}{c}{ISE 14.7 estimate} & \multicolumn{2}{c}{XPower estimate} \\
+Core & ops & cycles & cycles & time (µs) & bit-exact & LUT / FF / slices & DSP / RAMB16 & f\textsubscript{max} (MHz) [slack (ns)] & power (mW) & energy (µJ) \\
+\midrule
+\texttt{sq}   & 252   & 1,014 & 1,014 & 31.69  & 6/6 & 1,485 / 660 / 465 & 6 / 2 & 46.0 [9.51] & 30.3 & 0.96 \\
+\texttt{dual} & 254   & 1,053 & 1,053 & 32.91  & 6/6 & 1,564 / 660 / 481 & 6 / 2 & 47.0 [9.98] & 31.0 & 1.02 \\
+\texttt{fq}   & 1,053 & 4,190 & 4,190 & 130.94 & 6/6 & 1,733 / 664 / 562 & 6 / 2 & 47.0 [9.96] & 32.8 & 4.30 \\
+\texttt{shared\_sep} & 253 & 1,030 & 1,030 & 32.19 & 6/6 & 1,486 / 660 / 400 & 6 / 2 & 45.6 [9.33] & 31.0 & 1.00 \\
+\bottomrule
+\end{tabular}%
+}
+\par\smallskip
+{\scriptsize\raggedright Analytic ops: per-sample predict-plus-update count of the floating-point algorithm (Section~\ref{sec:ops}). Sim.\ cycles: Icarus Verilog 12.0, programs of 253, 262, 1,047 and 257 instructions (\texttt{sq}, \texttt{dual}, \texttt{fq}, \texttt{shared\_sep}). Board cycles and time: cycles per update read from the Papilio Pro board in every run (equal to simulation); time per predict-and-update = board cycles / $32\,$MHz. Bit-exact: on-board UART replay, $2$ streams $\times$ $3$ repeats per core ($24$ runs in all). DSP: DSP48A1 slices. ISE: Xilinx ISE 14.7 (P.20131013), XC6SLX9-2TQG144, $31.25\,$ns period constraint met by all four cores with timing score $0$ (minimum period $21.742$, $21.274$, $21.291$ and $21.917\,$ns for \texttt{sq}, \texttt{dual}, \texttt{fq} and \texttt{shared\_sep}); device capacity $5{,}720$ LUTs, $11{,}440$ FFs, $1{,}430$ slices, $16$ DSP48A1, $32$ RAMB16. XPower: vectorless estimate with default activity (static $\approx 14.7\,$mW; \texttt{shared\_sep}: $31.01\,$mW in total, of which $16.36\,$mW dynamic and $14.65\,$mW static); energy per update = estimated power $\times$ board time. Power and energy are vendor estimates, not measurements; no calibrated power measurement was made (Section~\ref{sec:res_fpga}). \texttt{shared\_sep} ops: Exp08 analytic count.\par}
+\end{table}
+
+Table~\ref{tab:fpga} keeps four kinds of cost evidence in separate columns: analytic scalar operation counts, cycle counts from bit-exact RTL simulation, vendor estimates from ISE 14.7 (utilisation, post-route timing and XPower), and on-board results (cycle counts and bit-exactness; no calibrated power measurement was made). The ISE synthesis, map, place-and-route, timing and power reports for all four cores are archived at \url{https://github.com/hsmazumdar/squared-neuron-online-tracking/tree/main/hardware/papilio_squared_nlms/ise_results}. All four cores close timing at $32\,$MHz on the XC6SLX9 with $9.3$--$10.0\,$ns of slack ($f_{\max} \approx 45.6\text{--}47.0\,$MHz) and occupy $28$--$39\%$ of the device's slices. The dual-normalised core costs $79$ LUTs ($5\%$) more than the original squared core, and the full-quadratic core needs $169$ more LUTs than \texttt{dual}, while taking $3.98\times$ as many cycles and, by the vectorless XPower estimate, about $4.2\times$ as much energy per update ($4.30$ vs.\ $1.02\,$µJ). Because the micro-sequenced architecture executes $4$ cycles per MAC/LDA/ST instruction without overlap, every sample matches the deterministic closed form $4(\mathrm{MAC}+\mathrm{LDA}+\mathrm{ST}) + 7\,\mathrm{RECIP} + 3$: \texttt{dual} requires $1{,}053$ cycles per predict-plus-update---only $3.8\%$ more than \texttt{sq} ($1{,}014$ cycles) and about one quarter of the $4{,}190$ cycles of \texttt{fq}, close to the $4.1\times$ analytic op ratio at $k=2$. Over $2{,}048$-sample streams for both \texttt{rotate\_fast} and \texttt{eigdrift}, RTL simulation matched the Python integer reference bit for bit: $0$ prediction mismatches and $0$ state-word mismatches out of $104{,}448$ (\texttt{sq}, \texttt{dual}) and $313{,}344$ (\texttt{fq}) words, with simulated nRMSE of $0.065/0.063/0.108$ (\texttt{rotate\_fast}) and $0.138/0.055/0.080$ (\texttt{eigdrift}) for \texttt{sq}/\texttt{dual}/\texttt{fq}. End-to-end UART replay testbenches also passed in simulation for all four cores. The hardware evaluation is limited to $d=16$, $k=2$ (at $r=2$); the width-doubled ($k=2r$) mixed-drift results of Exp06 are software-only. Exp08 implies a simpler hardware update: the shared-denominator variant needs one reciprocal per update instead of two, and under rotation it matched the dual-normalised variant within the predeclared margin. Its core, \texttt{shared\_sep}, needs no RTL change: it is a new $257$-instruction program for the same datapath that invokes the reciprocal unit once per update. It takes $1{,}030$ cycles per update ($32.19\,\mu$s at $32\,$MHz), $23$ fewer than \texttt{dual} ($1{,}053$), uses $1{,}486$ LUTs ($78$ fewer than \texttt{dual} by the ISE estimate) and $400$ occupied slices, and closes timing with $9.33\,$ns of slack; by the vectorless XPower estimate it draws $31.01\,$mW, or about $1.00\,\mu$J per update. RTL simulation matched its Python integer reference bit for bit ($0$ of $104{,}448$ words on each stream), with simulated nRMSE $0.0576$ (\texttt{rotate\_fast}) and $0.0684$ (\texttt{eigdrift}). On this $2{,}048$-sample window \texttt{shared\_sep} is lower than \texttt{dual} on \texttt{rotate\_fast} and higher on \texttt{eigdrift}, consistent with Exp08, but the window covers only the start of the stream, so the board test shows bit-exactness, not tracking quality.
+
+\paragraph{On-board verification.} On 30 December 2026 the ISE bitstreams were loaded into the configuration SRAM of a Papilio Pro board (XC6SLX9, FT2232H USB interface) with \texttt{papilio-prog}, leaving the SPI flash unwritten, and the unchanged host script replayed the same $2{,}048$-sample \texttt{rotate\_fast} and \texttt{eigdrift} vector sets (seed 200) over the board UART on FT2232 channel B. Each core was run three times on each stream. All $24$ of $24$ runs ($4$ cores $\times$ $2$ streams $\times$ $3$ repeats) passed bit-exactly: $0$ prediction mismatches and $0$ final-state mismatches ($51$ state words for \texttt{sq}, \texttt{dual} and \texttt{shared\_sep}, $153$ for \texttt{fq}). The board-reported cycle count was constant at $1{,}014$, $1{,}053$ and $4{,}190$ cycles per update for \texttt{sq}, \texttt{dual} and \texttt{fq}, exactly the closed-form model, i.e.\ $31.69$, $32.91$ and $130.94\,\mu$s at $32\,$MHz. The board nRMSE against the clean target was $0.0649$, $0.0627$ and $0.1079$ on \texttt{rotate\_fast} and $0.1376$, $0.0546$ and $0.0797$ on \texttt{eigdrift} (\texttt{sq}/\texttt{dual}/\texttt{fq}), identical to simulation and across repeats. The \texttt{shared\_sep} core reported a constant $1{,}030$ cycles per update ($32.19\,\mu$s) and board nRMSE $0.0576$ (\texttt{rotate\_fast}) and $0.0684$ (\texttt{eigdrift}), also identical to simulation. The host link took about $16\,$ms per sample (about $62$ samples/s); this is UART transfer overhead, not compute time. The summary, per-run results and logs are archived at \url{https://github.com/hsmazumdar/squared-neuron-online-tracking/tree/main/hardware/papilio_squared_nlms/board_results}. We also ran each core back-to-back on the board for $60\,$s with no UART traffic (the wrapper's loop command; $1{,}893{,}491$, $1{,}823{,}361$ and $458{,}233$ updates for \texttt{sq}, \texttt{dual} and \texttt{fq}, $\approx 1.92\times10^{9}$ core cycles each, $100\%$ compute duty versus $\approx 0.2\%$ during replay) with an uncalibrated inline USB meter in the board supply. The meter, whose display resolution is $10\,$mA, showed $0.00\,$A both idle and active for the \texttt{sq}, \texttt{dual} and \texttt{fq} cores (the loop test was not repeated for \texttt{shared\_sep}); it showed $0.06\,$A briefly after the board's push button was pressed, and $0.49\,$A with a phone as load. This observation does not establish a calibrated current bound, because the meter's accuracy at low current is unknown. The per-core power and energy figures in Table~\ref{tab:fpga} are therefore vectorless XPower estimates, and the hardware headline is the board-verified time per predict-and-update: $32.91\,$µs for the dual-normalised core versus $130.94\,$µs for full-quadratic NLMS at $32\,$MHz ($d=16$, $k=2$).
+
+\FloatBarrier
+% ==============================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+Across the controlled experiments in the main text (Exp02--Exp06, Exp08 and Exp09), the defensible operating regime of blockwise squared NLMS is now sharply defined, alongside clear boundaries:
+\begin{enumerate}[leftmargin=1.5em,itemsep=0.25em]
+  \item \textbf{Where the model wins.} For continuously rotating low-rank quadratic interactions ($r \ll d$), \texttt{dual\_k1x} was equivalent to truncated RLS within $\pm 0.01$ nRMSE in $6/6$ cells in Exp05 and again in $6/6$ on the 24 fresh Exp08 seeds, at $123\text{--}341\times$ fewer estimated ops and $79\text{--}235\times$ less memory, and better than full-quadratic NLMS beyond the margin in every rotation cell of both experiments at $1.5\text{--}4.1\times$ fewer ops. On the board, the $k=2$ dual-normalised core took $32.91\,$µs per predict-and-update versus $130.94\,$µs for the full-quadratic core at $32\,$MHz ($1{,}053$ vs.\ $4{,}190$ cycles, about one quarter). Widening to $k=2r$ met non-inferiority against truncated RLS on noisy \texttt{mixed} drift at ranks $4$ and $8$ at $67\text{--}123\times$ fewer ops with negligible rotation penalty (Exp06, replicated in Exp08), but the overall C1 criterion failed ($2/4$), and this result is software-only.
+  \item \textbf{What the second normaliser contributes.} In Exp08 the shared-denominator control reproduced the rotation benefit within the predeclared equivalence margin ($6/6$, $|\Delta| \le 0.0001$). The separate coefficient denominator improved nRMSE by $0.020\text{--}0.039$ in four sign-reversal conditions (\texttt{eigdrift} at ranks $2,4,8$ with $k=r$, and rank $4$ with $k=2r$), on top of the $50\text{--}92\%$ of the $k=r$ gap that the shared-denominator control already closed; its preregistered hypothesis held in only $4/7$ sign-change conditions ($3/7$ on the sensitivity grid), and the \texttt{eigdrift} rank-8, $k=2r$ cell went the other way ($+0.042$). The name \emph{dual-normalised} describes the update; it should not be read as saying that the second denominator is the source of the rotation benefit. For hardware, the shared-denominator variant, which needs one reciprocal per update instead of two, is the natural candidate under rotation, and the dual-normalised variant is preferable where coefficient signs reverse. On the board the shared-denominator core took $1{,}030$ cycles per update versus $1{,}053$ for the dual-normalised core, with $78$ fewer LUTs by the ISE estimate.
+  \item \textbf{Pure sign change at rank 8 is a weak spot.} Under noisy pure \texttt{eigdrift} at rank $8$, neither \texttt{dual\_k1x} nor \texttt{dual\_k2x} matches truncated RLS ($+0.021$ in Exp05; $+0.033\text{--}0.034$ in Exp06; $+0.067\text{--}0.068$ in Exp08). Against full-quadratic NLMS the picture depends on the seeds: \texttt{dual\_k1x} was equivalent in Exp05 ($+0.0031\,[-0.0027, +0.0096]$, part of the $9/9$ non-inferiority result), but behind in Exp06 ($0.108$ vs.\ $0.095$) and clearly worse on the fresh Exp08 seeds ($+0.046\,[+0.022, +0.074]$), where the selected step sizes fell in a high-variance regime. The Exp05 $9/9$ result therefore holds for its own seeds and does not generalise to rank-8 sign change, where full-quadratic NLMS is the more reliable choice and is also cheaper than \texttt{dual\_k2x} ($1{,}053$ vs.\ $1{,}304$ ops).
+  \item \textbf{Unknown drift regime (Exp09).} With one configuration per rank frozen on pooled development streams, width $r$ lost to full-quadratic NLMS under sign change, mixed drift and regime switching, and its regret over per-scenario tuning ($0.048$--$0.053$) was far above that of full-quadratic NLMS ($0.003$); the per-scenario $k=r$ results therefore overstate what a deployer who does not know the drift type would obtain. Width $2r$ was the most accurate frozen method (pooled $0.131$ vs.\ $0.154$ for truncated RLS and $0.163$ for full-quadratic NLMS) but costs more than full-quadratic NLMS at rank $8$ ($1{,}304$ vs.\ $1{,}053$ ops). These are synthetic results.
+  \item \textbf{Noiseless mixed-drift gap and rank-2 outliers.} On noiseless \texttt{mixed} streams, \texttt{dual\_k2x} trails \texttt{rls\_trunc} by $\approx 2\times$ ($0.081/0.074/0.107$ vs.\ $0.038/0.040/0.044$); its non-inferiority holds in the realistic noisy regime where RLS is limited by the noise floor. At rank 2 \texttt{mixed}, occasional outlier seeds (e.g., seed 406 in Exp06) indicate residual sensitivity when few spare units are present.
+  \item \textbf{Slower abrupt-switch recovery.} Although dual-normalised squared NLMS recovers $1.9\text{--}5.2\times$ faster than full-quadratic NLMS ($\le 0.10$ threshold), first-order NLMS remains $1.1\text{--}2.6\times$ slower than truncated RLS after sudden full-subspace resets, and the recovery gap grows with rank.
+  \item \textbf{Failure of stalled-unit re-seeding.} Testing Oja-based re-seeding on a fair full step-size grid (Exp06) confirmed it as a negative result: it degrades \texttt{eigdrift} for $k=r$ and triggers continuous false re-seeds when paired with $k=2r$.
+  \item \textbf{Hyperparameter grid edges.} Even after extending every grid edge in Exp06, $141/300$ tuned configurations fell on a boundary ($\mu_a = 0.003$ on \texttt{mixed}, $\mu_w = 0.03$ on \texttt{eigdrift}, $R=5$ on \texttt{rt\_win}), showing that optimal step sizes depend on the drift regime; in Exp09 frozen selections also fell on grid edges ($\mu_w = 2.5$ for rank-2 \texttt{dual\_k1x}; $\mu_a = 0.003$ for rank-4 and rank-8 \texttt{dual\_k2x}). Adaptive step-size control remains open work.
+  \item \textbf{Synthetic data, warm start, and hardware validation.} Exp02--Exp08 use isotropic Gaussian inputs $x_t \sim \mathcal{N}(0, I_{16})$; Exp09 adds synthetic correlated and autocorrelated inputs, but all targets are synthetic and performance on real-world sensor streams remains untested. Per-sample costs exclude the shared $2{,}000$-sample warm start (about $1.2\times 10^{8}$ operations), which in deployment would be an off-device ridge fit on a short calibration window whose spectral factors are written into the core (Section~\ref{sec:ops}); its cost is separate from the per-sample costs. The Papilio Pro cores are implemented with ISE 14.7, which confirms timing closure at $32\,$MHz, and are bit-exact both in Icarus Verilog simulation and on the board ($24/24$ UART replays over four cores, board cycle counts equal to simulation). The hardware evaluation is limited to $d=16$, $k=2$ (at $r=2$). No calibrated power measurement was made: an uncalibrated inline USB meter with $10\,$mA display resolution showed $0.00\,$A both idle and during $60$-s full-duty loops, which does not establish a calibrated current bound, so per-core power and energy figures are vectorless XPower estimates. Except in Exp09, step sizes were selected per scenario; with frozen configurations (Section~\ref{sec:exp09}) only width $2r$ met non-inferiority to full-quadratic NLMS.
+\end{enumerate}
+
+% ==============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+When low-rank quadratic interactions rotate, blockwise squared NLMS, which gives the output coefficients and the projection weights separate step sizes, matched the error of truncated RLS within the predeclared $\pm 0.01$ nRMSE margin at $123\text{--}341\times$ fewer estimated operations. Offline, compression over full quadratic models derives from low-rank structure and ties rank-truncated quadratic ridge. In two 12-seed studies hash-locked before evaluation (label noise $0.1$), the width-$r$ dual-normalised variant was equivalent to truncated RLS in all six rotation conditions and non-inferior to full-quadratic NLMS in $9/9$ rotation and sign-change conditions at $1.5\text{--}4.1\times$ fewer operations. In a third hash-locked study on 24 fresh seeds, the shared-denominator control reproduced the rotation benefit within the predeclared equivalence margin ($6/6$). The second denominator improved nRMSE by $0.020\text{--}0.039$ in four sign-reversal conditions (\texttt{eigdrift} at ranks $2,4,8$ with $k=r$, and rank $4$ with $k=2r$); its preregistered hypothesis held in $4/7$ conditions ($3/7$ on the sensitivity grid) and was contradicted in one. Rank-8 sign change is a weak spot: on the fresh seeds the model was worse than both full-quadratic NLMS ($+0.046$) and truncated RLS ($+0.067$), although it was equivalent to full-quadratic NLMS on the Exp05 seeds. Width $2r$ was non-inferior to truncated RLS on noisy mixed drift at ranks $4$ and $8$, but the overall criterion C1 failed ($2/4$), and at rank $8$ it costs more than full-quadratic NLMS ($1{,}304$ vs.\ $1{,}053$ estimated operations). When one configuration per rank was frozen across six drift regimes and correlated or autocorrelated inputs (Exp09, synthetic), width $r$ failed non-inferiority to full-quadratic NLMS ($24/72$ cells) and its regret over per-scenario tuning was $0.048$ versus $0.003$, whereas width $2r$ passed ($63/72$ cells; pooled $\Delta = -0.032$) but still had higher regret ($0.007$). On a Papilio Pro board, 24-bit fixed-point cores ($d=16$, $k=2$) took a board-verified $32.91\,$µs per dual-normalised predict-and-update versus $130.94\,$µs for full-quadratic NLMS at $32\,$MHz, with $24/24$ bit-exact replays ($4$ cores $\times$ $2$ streams $\times$ $3$ repeats); the one-reciprocal shared-denominator core took $32.19\,$µs ($1{,}030$ cycles). The evidence has three limits: all data are synthetic, per-sample costs exclude a one-time $2{,}000$-sample warm start, and power and energy figures are vectorless vendor estimates. A real chronological data stream and step-size adaptation for unknown drift regimes are the next steps.
+
+% ==============================================================================
+\section*{Data and Code Availability}
+\label{sec:data}
+
+Complete self-contained experimental packages (Python scripts, hash-locked protocol documents with SHA-256 hashes, per-seed CSV outputs, plotting scripts, Verilog RTL/testbench sources, the ISE 14.7 implementation reports, and the on-board test logs) are publicly available, together with the manuscript sources, at \url{https://github.com/hsmazumdar/squared-neuron-online-tracking}.
+
+% ==============================================================================
+\FloatBarrier
+\appendix
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{figure}{0}
+\setcounter{table}{0}
+\section{Supplementary Material: Preregistered Exp06 Criteria and Detailed Results}
+\label{app:exp06}
+
+Exp06 preregistered four mechanically evaluated criteria, all at label noise $0.1$ with the $\pm 0.01$ margin of Section~\ref{sec:protocol} (exact wording in the frozen protocol, \url{https://github.com/hsmazumdar/squared-neuron-online-tracking/blob/main/experiments/06_dualnorm_2k_preregistered/PREREGISTRATION.md}):
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1em]
+  \item \textbf{C1 (primary):} \texttt{dual\_k2x} versus \texttt{rls\_trunc} on \{\texttt{mixed}, \texttt{eigdrift}\} $\times$ ranks \{4, 8\}; a cell passes if the CI upper bound of $\Delta$ is $\le +0.01$; PASS if $4/4$, PARTIAL if both rank-4 cells pass, otherwise FAIL.
+  \item \textbf{C2:} rotation not harmed by doubling $k$: \texttt{dual\_k2x} versus \texttt{dual\_k1x} on \{\texttt{rotate\_slow}, \texttt{rotate\_fast}\} $\times$ ranks \{2, 4, 8\}; PASS if $6/6$ cells have CI upper $\le +0.01$.
+  \item \textbf{C3:} \texttt{dual\_k2x} versus \texttt{fq\_nlms} on \{\texttt{rotate\_slow}, \texttt{rotate\_fast}, \texttt{eigdrift}, \texttt{mixed}\} $\times$ ranks \{2, 4, 8\}; a cell passes if CI upper $\le +0.01$ and \texttt{fq\_nlms} needs more ops; PASS if $12/12$ (the rank-8 cost condition was known in advance to fail).
+  \item \textbf{C4:} stalled-unit re-seeding (\texttt{fix\_k1x}, \texttt{fix\_k2x}) versus its counterpart: efficacy on \texttt{mixed} at ranks 2, 4, 8 (better beyond the margin) and safety on the other $12$ cells (CI upper $\le +0.01$).
+\end{itemize}
+Table~\ref{tab:exp06} gives the complete primary table, and the per-criterion results follow.
+
+\begin{table}[t]
+\centering
+\caption{Preregistered Exp06 primary paper table (label noise $0.1$, 12 fresh evaluation seeds $400\text{--}411$): stream-average clean nRMSE, mean $[95\%$ bootstrap CI$]$, for the six main methods across all five scenarios and ranks $r \in \{2,4,8\}$.}
+\label{tab:exp06}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l c c c c c c c@{}}
+\toprule
+Scenario & $r$ & Squared NLMS & Dual-norm ($k=r$) & Dual-norm ($k=2r$) & Full-quad NLMS & RLS + trunc & Best window \\
+\midrule
+\texttt{abrupt} & 2 & 0.271 [0.243, 0.314] & 0.211 [0.202, 0.219] & 0.200 [0.193, 0.206] & 0.284 [0.280, 0.287] & 0.224 [0.217, 0.231] & 0.229 [0.223, 0.234] \\
+\texttt{abrupt} & 4 & 0.281 [0.273, 0.289] & 0.247 [0.242, 0.253] & 0.235 [0.232, 0.238] & 0.287 [0.283, 0.290] & 0.239 [0.234, 0.245] & 0.244 [0.238, 0.250] \\
+\texttt{abrupt} & 8 & 0.308 [0.301, 0.317] & 0.279 [0.272, 0.284] & 0.265 [0.261, 0.269] & 0.284 [0.281, 0.288] & 0.248 [0.243, 0.254] & 0.266 [0.260, 0.272] \\
+\midrule
+\texttt{rot\_slow} & 2 & 0.048 [0.045, 0.051] & 0.044 [0.042, 0.047] & 0.046 [0.043, 0.049] & 0.070 [0.067, 0.074] & 0.042 [0.041, 0.044] & 0.042 [0.041, 0.044] \\
+\texttt{rot\_slow} & 4 & 0.059 [0.059, 0.060] & 0.052 [0.052, 0.052] & 0.053 [0.052, 0.053] & 0.069 [0.067, 0.071] & 0.050 [0.050, 0.051] & 0.051 [0.051, 0.052] \\
+\texttt{rot\_slow} & 8 & 0.064 [0.063, 0.064] & 0.059 [0.059, 0.060] & 0.060 [0.059, 0.061] & 0.072 [0.071, 0.073] & 0.057 [0.055, 0.059] & 0.065 [0.065, 0.066] \\
+\midrule
+\texttt{rot\_fast} & 2 & 0.077 [0.075, 0.080] & 0.068 [0.065, 0.071] & 0.069 [0.066, 0.071] & 0.132 [0.125, 0.138] & 0.076 [0.073, 0.078] & 0.084 [0.078, 0.090] \\
+\texttt{rot\_fast} & 4 & 0.100 [0.097, 0.103] & 0.086 [0.085, 0.087] & 0.086 [0.085, 0.087] & 0.133 [0.129, 0.138] & 0.089 [0.087, 0.091] & 0.092 [0.088, 0.096] \\
+\texttt{rot\_fast} & 8 & 0.110 [0.107, 0.112] & 0.101 [0.099, 0.104] & 0.102 [0.099, 0.104] & 0.128 [0.122, 0.134] & 0.098 [0.093, 0.103] & 0.097 [0.093, 0.102] \\
+\midrule
+\texttt{eigdrift} & 2 & 0.286 [0.238, 0.348] & 0.064 [0.060, 0.069] & 0.066 [0.062, 0.070] & 0.111 [0.102, 0.121] & 0.082 [0.069, 0.095] & 0.080 [0.067, 0.094] \\
+\texttt{eigdrift} & 4 & 0.306 [0.278, 0.334] & 0.074 [0.069, 0.080] & 0.076 [0.071, 0.081] & 0.096 [0.093, 0.100] & 0.068 [0.063, 0.074] & 0.068 [0.063, 0.073] \\
+\texttt{eigdrift} & 8 & 0.241 [0.223, 0.260] & 0.108 [0.097, 0.122] & 0.109 [0.098, 0.123] & 0.095 [0.094, 0.096] & 0.075 [0.072, 0.077] & 0.076 [0.074, 0.078] \\
+\midrule
+\texttt{mixed} & 2 & 0.315 [0.241, 0.422] & 0.242 [0.129, 0.361] & 0.122 [0.083, 0.198] & 0.136 [0.132, 0.141] & 0.081 [0.078, 0.084] & 0.086 [0.084, 0.088] \\
+\texttt{mixed} & 4 & 0.351 [0.326, 0.378] & 0.228 [0.175, 0.286] & 0.098 [0.094, 0.101] & 0.138 [0.131, 0.144] & 0.094 [0.091, 0.096] & 0.100 [0.095, 0.106] \\
+\texttt{mixed} & 8 & 0.246 [0.231, 0.261] & 0.257 [0.229, 0.284] & 0.117 [0.114, 0.120] & 0.138 [0.134, 0.141] & 0.110 [0.108, 0.112] & 0.110 [0.106, 0.114] \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+The preregistered Exp06 criteria yield four conclusions:
+\begin{itemize}[leftmargin=1.5em,itemsep=0.2em]
+  \item \textbf{C1 (\texttt{dual\_k2x} vs.\ \texttt{rls\_trunc}) --- FAIL overall ($2/4$), PASS on \texttt{mixed} ranks 4 and 8:} On \texttt{mixed} drift at noise $0.1$, \texttt{dual\_k2x} replicated Exp05 and passed non-inferiority within $0.01$ at both rank 4 ($0.0975$ vs.\ $0.0936$, $\Delta = +0.0039\,[+0.0018, +0.0060]$, $704$ vs.\ $86{,}767$ ops, $123\times$ fewer) and rank 8 ($0.1166$ vs.\ $0.1097$, $\Delta = +0.0069\,[+0.0041, +0.0096]$, $1{,}304$ vs.\ $86{,}902$ ops, $67\times$ fewer). By contrast, widening to $k=2r$ did \emph{not} close pure \texttt{eigdrift} at ranks 4 ($0.0760$ vs.\ $0.0684$, $+0.0076\,[+0.0012, +0.0161]$) or 8 ($0.1089$ vs.\ $0.0747$, $+0.0342\,[+0.0240, +0.0482]$), where it matched \texttt{dual\_k1x} ($0.074, 0.108$). Descriptively at rank 2, \texttt{dual\_k2x} beat \texttt{rls\_trunc} on \texttt{eigdrift} ($0.0657$ vs.\ $0.0817$, $-0.0160\,[-0.0256, -0.0059]$), while \texttt{mixed} rank 2 ($0.1221$ vs.\ $0.0809$, $+0.0411\,[+0.0024, +0.1171]$) was pulled up by a single outlier seed (seed 406: $0.533$; the other 11 seeds scored $0.077\text{--}0.094$).
+  \item \textbf{C2 (Rotation preserved under $k=2r$) --- PASS ($6/6$):} Doubling $k$ added only $+0.0008$ to $+0.0013$ nRMSE in \texttt{rotate\_slow} and $+0.0003$ to $+0.0005$ in \texttt{rotate\_fast} across ranks $2,4,8$ (all CIs tightly inside $[0, +0.0015]$), at $1.6\text{--}1.9\times$ the ops of \texttt{dual\_k1x}.
+  \item \textbf{C3 (\texttt{dual\_k2x} vs.\ \texttt{fq\_nlms}) --- FAIL ($7/12$ pass both error and cost; error non-inferior $10/12$):} \texttt{dual\_k2x} achieved lower mean error than \texttt{fq\_nlms} in $14/15$ noisy cells (CI $< 0$ in $13/15$, including \texttt{mixed} rank 4 $-0.0403\,[-0.0451, -0.0363]$ and rank 8 $-0.0209\,[-0.0238, -0.0177]$, and all \texttt{abrupt} cells $-0.0835 / -0.0514 / -0.0194$; the sole error loss was \texttt{eigdrift} rank 8, $+0.0142\,[+0.0036, +0.0287]$). However, as noted in the preregistration, the arithmetic cost advantage over \texttt{fq\_nlms} ($1{,}053$ ops) holds only at ranks 2 ($2.61\times$: $404$ ops) and 4 ($1.50\times$: $704$ ops), and reverses at rank 8 ($0.81\times$: $1{,}304$ ops).
+  \item \textbf{C4 (Stalled-unit re-seeding on fair full grid) --- FAIL (negative result):} Even with the full 56-point step-size grid, \texttt{fix\_k1x} failed (efficacy $1/3$, safety $9/12$): it improved \texttt{mixed} rank 2 ($-0.1023\,[-0.2027, -0.0174]$), was inconclusive at rank 4 ($+0.0055$), improved rank 8 weakly ($-0.0324\,[-0.0603, -0.0027]$, not beyond margin), was identical on rotation/abrupt (zero re-seeds), and harmed \texttt{eigdrift} at every rank ($+0.0472, +0.0371, +0.0348$). Combined with $k=2r$ (\texttt{fix\_k2x}), it failed catastrophically (efficacy $0/3$, safety $1/12$): surplus units are legitimately weak, triggering continuous false re-seeds (e.g., $248$ per seed in \texttt{rotate\_slow} rank 4) and degrading \texttt{mixed} ranks 4 and 8 by $+0.1204$ and $+0.1414$. Simple width doubling (\texttt{dual\_k2x} without re-seeding) is strictly preferable.
+\end{itemize}
+
+Two important Exp06 caveats qualify these results. First, the C1 \texttt{mixed}-drift match to truncated RLS holds under label noise $0.1$, where RLS is noise-floor limited; on \emph{noiseless} streams, \texttt{dual\_k2x} on \texttt{mixed} reached $0.081 / 0.074 / 0.107$ versus $0.038 / 0.040 / 0.044$ for \texttt{rls\_trunc} ($\approx 2\times$ higher error). Second, even after extending every grid edge by one notch, $141/300$ tuned configurations fell on a grid boundary---including $\mu_a = 0.003$ for \texttt{dual\_k2x} on \texttt{mixed} ranks 4 and 8, $\mu_w = 0.03$ in most \texttt{eigdrift} cells, and $R = 5$ in all $30/30$ \texttt{rt\_win} cells.
+
+\FloatBarrier
+\section{Supplementary Material: Auxiliary Studies of Earlier Stochastic Learning Mechanisms}
+\label{app:lineage}
+
+This supplement reports two auxiliary studies that the main text does not rely on. They concern stochastic learning mechanisms from the author's published 1995 architecture~\cite{mazumdar1995multilayered}, which trained stochastic perceptrons with random-threshold forward and reverse characteristics using only add, subtract and logical operations, and from its FPGA successor SENA, which is unpublished work (code: \url{https://github.com/hsmazumdar/SENA-stochastic-FPGA-learning}, commit \texttt{dae8933}~\cite{mazumdar2026sena}).
+
+\paragraph{Stochastic peaked coincidence detection (Exp01).}
+In a discrete-time coincidence detection benchmark comparing a hard threshold window (\texttt{hard\_window}), a smooth two-sigmoid detector (\texttt{two\_sigmoids}), and two peaked stochastic rules (\texttt{expected\_peak}, \texttt{sampled\_peak}) across timing jitter ($0\text{--}3\,$ms), dropout ($0\text{--}2\%$), gain mismatch ($0\text{--}15\%$), and deadlines ($8\text{--}64\,$ms), the peaked stochastic rules did not outperform the hard window at the archived operating points. With $0\,$ms jitter and a $16\,$ms deadline, \texttt{hard\_window} achieved $0.998$ recall at $0.018$ false-positive rate (FPR), \texttt{expected\_peak} $0.667$ recall at $0.054$ FPR, and \texttt{sampled\_peak} $0.596$ recall at $0.004$ FPR. Under harsher noise ($3\,$ms jitter, $2\%$ dropout, $15\%$ gain mismatch, $32\,$ms deadline), \texttt{hard\_window} reached $0.667$ recall at $0.023$ FPR, \texttt{expected\_peak} $0.554$ at $0.050$ FPR and \texttt{sampled\_peak} $0.413$ at $0.029$ FPR. At these points \texttt{hard\_window} had both higher recall and lower FPR than \texttt{expected\_peak}, and than \texttt{sampled\_peak} under harsher noise; in the first setting \texttt{sampled\_peak} had a lower FPR at much lower recall, so the rules were not compared at matched false-alarm rates in these archived runs. A separate fresh-seed follow-up by the author at a matched $5\%$ false-alarm rate also favoured \texttt{hard\_window}; that run is not archived in the repository, and its numbers are not reported here.
+
+\paragraph{SENA reverse learning gate ablation (\texttt{sena\_gate\_v1}).}
+To test whether SENA's reverse-characteristic learning gate ($p = [|x_k| \le r_1]$, $a = [|x_j| \le r_2]$ with random thresholds $r_1, r_2$) improves \emph{which} weight updates are applied, we ran a preregistered 4-arm comparison across six tasks from~\cite{mazumdar2026sena} ($20$ paired seeds each; $480$ runs total): the unmodified \texttt{peaked} gate (verified bit-identical to commit \texttt{dae8933}), an always-\texttt{open} gate, an input-independent \texttt{random} gate matched per epoch to \texttt{peaked}'s realised open rate, and a deterministic window \texttt{det} ($|x| \le \theta$) matched by previous-epoch quantile.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.88\linewidth]{figures/figA1_sena_gate_forest.png}
+  \caption{SENA reverse learning-gate ablation across six tasks ($20$ paired seeds per arm): paired differences in final held-out accuracy (percentage points, $95\%$ bootstrap CI) for \texttt{peaked} minus \texttt{random} (blue), \texttt{open} (grey), and deterministic window \texttt{det} (green).}
+  \label{fig:sena_gate}
+\end{figure}
+
+As summarised in Figure~\ref{fig:sena_gate}, on the tasks where SENA learns reliably under its repository settings, the peaked gate substantially outperformed rate-matched random gating and always-open updates: \texttt{logic663} ($+44.3\,$pp $[+40.6, +48.0]$ vs.\ random; $7\times$ and $26\times$ fewer total $\pm 1$ weight writes than random and open), \texttt{digits} ($+16.3\,$pp $[+15.4, +17.3]$), and \texttt{xor2d} ($+17.2\,$pp $[+14.6, +19.8]$). On \texttt{cancer} and \texttt{symmetry} accuracy was equivalent ($+0.35\,$pp and $-0.11\,$pp, with $\approx 30\times$ fewer writes to criterion than open on \texttt{cancer}), whereas on an unvalidated \texttt{mnist16} ($784\text{--}16\text{--}10$) configuration near-threshold gating was harmful ($-24.3\,$pp). Crucially, the deterministic window \texttt{det} matched or slightly outperformed \texttt{peaked} on the working tasks (equivalent on \texttt{logic663}; $+1.5\,$pp on \texttt{digits} with $\approx 3.6\times$ fewer hidden writes to criterion; $+0.8\,$pp on \texttt{cancer}). Thus, consistent with Exp01, the write-efficiency gain comes from \emph{near-threshold selectivity} rather than from threshold randomness---a simpler deterministic comparator suffices in hardware.
+
+\FloatBarrier
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}

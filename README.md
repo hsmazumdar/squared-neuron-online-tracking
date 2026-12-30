@@ -20,6 +20,7 @@ Main finding: when low-rank quadratic interactions rotate, squared NLMS with dec
 | `experiments/07_sena_learning_gate` | Ablation of the SENA peaked reverse learning gate vs open, rate-matched random and window gates |
 | `experiments/08_shared_denominator_control` | Preregistered (hash-locked) control: separate step sizes with one shared denominator vs dual normalisation; rotation equivalent 6/6, separate denominator helps under sign change 4/7 |
 | `experiments/09_frozen_config_generalisation` | Preregistered (hash-locked) frozen-configuration test on synthetic streams: one configuration per method and rank, 6 drift regimes incl. unannounced switching × 4 input types (iid, correlated, AR(1), both) × ranks 2/4/8; width r fails G1–G3, width 2r passes G1 (non-inferior to full-quadratic NLMS in 63–64/72 cells) |
+| `experiments/10_real_stream_pilot` | Real chronological stream pilot (author-supplied, reproduced): next-hour PM2.5 at 12 Beijing stations, causal features, chronological fit/development/test years, step sizes frozen after the development year; script, outputs and re-run (no raw data) |
 | `hardware/papilio_squared_nlms` | Bit-exact fixed-point Python model, Verilog cores, Icarus testbenches, ISE 14.7 build scripts and implementation reports (`ise_results/`) for Papilio Pro (Spartan-6 LX9), UART host script |
 | `manuscript` | LaTeX source, bibliography, figures, compiled PDF and DOCX |
 
@@ -27,7 +28,8 @@ Each experiment folder has its own `REPORT.md`, source, `config.json`, `package_
 
 ## Status
 
-- All results are on synthetic data.
+- Exp02–Exp09 use synthetic data. Exp10 is a real-data pilot (next-hour PM2.5 forecasting, UCI Beijing Multi-Site Air Quality, 12 stations; not preregistered): width-4 dual NLMS 0.7% lower RMSE than linear NLMS with step sizes frozen after a development year. It does not identify interaction rank or drift mechanism; the raw data are not redistributed.
+- Exp09 verdict counts: see `experiments/09_frozen_config_generalisation/ADDENDUM_v4_verdict_counts.md` (the W/T/L "tied" column lumps equivalent and inconclusive cells).
 - FPGA cores: **ISE-implemented and board-verified bit-exact (four cores: sq, dual, fq, shared_sep).** Xilinx ISE 14.7 on the XC6SLX9; all four cores meet 32 MHz (reports in `hardware/papilio_squared_nlms/ise_results/`). On-board UART replay on a Papilio Pro (30 Dec 2026): 24/24 runs BIT-EXACT PASS (4 cores × 2 streams × 3 repeats), board cycle counts 1,014 / 1,053 / 4,190 / 1,030 per update, equal to simulation (`hardware/papilio_squared_nlms/board_results/`).
 - Power: no calibrated measurement. An uncalibrated inline USB meter with 10 mA display resolution showed 0.00 A idle and during full-duty loops; this is an observation only, not a calibrated bound. Per-core power and energy figures are vectorless XPower estimates.
 - Operation counts are analytic estimates, not hardware measurements.

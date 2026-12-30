@@ -1,0 +1,19 @@
+Running persistence k=0 (1 configurations)
+Running linear k=0 (5 configurations)
+Running full k=0 (5 configurations)
+Running joint k=2 (5 configurations)
+Running joint k=4 (5 configurations)
+Running shared_sep k=2 (25 configurations)
+Running shared_sep k=4 (25 configurations)
+Running dual k=2 (25 configurations)
+Running dual k=4 (25 configurations)
+     method  k      n      rmse       mae
+       dual  2 189711 18.066021  9.795348
+       dual  4 189711 18.047214  9.744184
+       full  0 189711 18.364370 10.025224
+      joint  2 189711 18.091033  9.794682
+      joint  4 189711 18.095101  9.742036
+     linear  0 189711 18.179459  9.858391
+persistence  0 189711 19.189306  9.913684
+ shared_sep  2 189711 18.091033  9.794682
+ shared_sep  4 189711 18.095101  9.742036

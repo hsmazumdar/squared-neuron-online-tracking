@@ -34,6 +34,9 @@ s = s.replace(_grp.group(0), "").replace(_h_old, _h_new)
 # align (docx only): drop alignment ampersands, which LibreOffice shows as stray glyphs in OMML;
 # "&=" becomes "=", a column-separating "&" becomes a wide space. No content change.
 s = re.sub(r"\\begin\{align\}.*?\\end\{align\}", lambda m: m.group(0).replace("&=", "=").replace("&", "\\qquad "), s, flags=re.S)
+# v4 (docx only): an inline formula that starts with a bare relation ($>0.30$, $< -0.01$, $= 17k+17$) has no left operand,
+# which LibreOffice's OMML import shows as an inverted question mark; move the relation sign out of the formula.
+s = re.sub(r"(?<![\\$])\$([<>=])\s*([^$\n]+?)\$", lambda m: m.group(1) + "~$" + m.group(2) + "$", s)
 # captions: insert "Table N." / "Figure N." from the float's own label
 def fl(m):
     body = m.group(0); kind = m.group(1)
