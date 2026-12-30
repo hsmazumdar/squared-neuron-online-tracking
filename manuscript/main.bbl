@@ -1,0 +1,112 @@
+\begin{thebibliography}{14}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Mazumdar(1995)]{mazumdar1995multilayered}
+Himanshu~S. Mazumdar.
+\newblock A multilayered feed forward neural network suitable for {VLSI}
+  implementation.
+\newblock \emph{Microprocessors and Microsystems}, 19\penalty0 (4):\penalty0
+  231--234, 1995.
+\newblock \doi{10.1016/0141-9331(95)91862-X}.
+
+\bibitem[Mazumdar(2026)]{mazumdar2026sena}
+Himanshu~S. Mazumdar.
+\newblock {SENA-stochastic-FPGA-learning}: Stochastic electronic neural
+  architecture on {FPGA}.
+\newblock GitHub repository, commit \texttt{dae8933}, 2026.
+\newblock URL
+  \url{https://github.com/hsmazumdar/SENA-stochastic-FPGA-learning}.
+
+\bibitem[Livni et~al.(2014)Livni, Shalev-Shwartz, and
+  Shamir]{livni2014computational}
+Roi Livni, Shai Shalev-Shwartz, and Ohad Shamir.
+\newblock On the computational efficiency of training neural networks.
+\newblock In \emph{Advances in Neural Information Processing Systems (NIPS)},
+  volume~27, pages 855--863, 2014.
+
+\bibitem[Fan et~al.(2018)Fan, Cong, and Wang]{fan2018new}
+Fenglei Fan, Wen-Xiang Cong, and Ge~Wang.
+\newblock A new type of neurons for machine learning.
+\newblock \emph{International Journal for Numerical Methods in Biomedical
+  Engineering}, 2018.
+\newblock \doi{10.1002/cnm.2920}.
+
+\bibitem[Chrysos et~al.(2022)Chrysos, Moschoglou, Bouritsas, Deng, Panagakis,
+  and Zafeiriou]{chrysos2022deep}
+Grigorios~G. Chrysos, Stylianos Moschoglou, Giorgos Bouritsas, Jiankang Deng,
+  Yannis Panagakis, and Stefanos~P. Zafeiriou.
+\newblock Deep polynomial neural networks.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine
+  Intelligence}, 44\penalty0 (8):\penalty0 4021--4034, August 2022.
+\newblock \doi{10.1109/TPAMI.2021.3058891}.
+
+\bibitem[Rendle(2010)]{rendle2010factorization}
+Steffen Rendle.
+\newblock Factorization machines.
+\newblock In \emph{Proceedings of the 10th IEEE International Conference on
+  Data Mining (ICDM)}, pages 995--1000. IEEE, 2010.
+\newblock \doi{10.1109/ICDM.2010.127}.
+
+\bibitem[Pirsiavash et~al.(2009)Pirsiavash, Ramanan, and
+  Fowlkes]{pirsiavash2009bilinear}
+Hamed Pirsiavash, Deva Ramanan, and Charless~C. Fowlkes.
+\newblock Bilinear classifiers for visual recognition.
+\newblock In \emph{Advances in Neural Information Processing Systems (NIPS)},
+  volume~22, pages 1482--1490, 2009.
+
+\bibitem[Blondel et~al.(2016)Blondel, Ishihata, Fujino, and
+  Ueda]{blondel2016polynomial}
+Mathieu Blondel, Masakazu Ishihata, Akinori Fujino, and Naonori Ueda.
+\newblock Polynomial networks and factorization machines: New insights and
+  efficient training algorithms.
+\newblock In \emph{Proceedings of the 33rd International Conference on Machine
+  Learning (ICML)}, volume~48 of \emph{Proceedings of Machine Learning
+  Research}, pages 850--858. PMLR, 2016.
+
+\bibitem[Mathews(1991)]{mathews1991adaptive}
+V.~John Mathews.
+\newblock Adaptive polynomial filters.
+\newblock \emph{IEEE Signal Processing Magazine}, 8\penalty0 (3):\penalty0
+  10--26, July 1991.
+\newblock \doi{10.1109/79.127998}.
+
+\bibitem[ichi Nagumo and Noda(1967)]{nagumo1967learning}
+Jin ichi Nagumo and Atsuhiko Noda.
+\newblock A learning method for system identification.
+\newblock \emph{IEEE Transactions on Automatic Control}, 12\penalty0
+  (3):\penalty0 282--287, June 1967.
+\newblock \doi{10.1109/TAC.1967.1098599}.
+
+\bibitem[Haykin(2014)]{haykin2014adaptive}
+Simon~S. Haykin.
+\newblock \emph{Adaptive Filter Theory}.
+\newblock Pearson, 5th edition, 2014.
+\newblock ISBN 978-0-13-267145-3.
+
+\bibitem[Oja(1982)]{oja1982simplified}
+Erkki Oja.
+\newblock Simplified neuron model as a principal component analyzer.
+\newblock \emph{Journal of Mathematical Biology}, 15\penalty0 (3):\penalty0
+  267--273, November 1982.
+\newblock \doi{10.1007/BF00275687}.
+
+\bibitem[Yang(1995)]{yang1995projection}
+Bin Yang.
+\newblock Projection approximation subspace tracking.
+\newblock \emph{IEEE Transactions on Signal Processing}, 43\penalty0
+  (1):\penalty0 95--107, January 1995.
+\newblock \doi{10.1109/78.365290}.
+
+\bibitem[Meher and Park(2014)]{meher2014critical}
+Pramod~Kumar Meher and Sang~Yoon Park.
+\newblock Critical-path analysis and low-complexity implementation of the {LMS}
+  adaptive algorithm.
+\newblock \emph{IEEE Transactions on Circuits and Systems I: Regular Papers},
+  61\penalty0 (3):\penalty0 778--788, March 2014.
+\newblock \doi{10.1109/TCSI.2013.2284173}.
+
+\end{thebibliography}

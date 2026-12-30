@@ -1,0 +1,13 @@
+[   54.2s] done 1/8 rank=8 seed=1 noise=0.1
+[   54.2s] done 2/8 rank=8 seed=1 noise=0
+[   54.8s] done 3/8 rank=8 seed=0 noise=0.1
+[   54.9s] done 4/8 rank=1 seed=0 noise=0.1
+[   55.0s] done 5/8 rank=8 seed=0 noise=0
+[   55.1s] done 6/8 rank=1 seed=0 noise=0
+[   55.2s] done 7/8 rank=1 seed=1 noise=0
+[   58.9s] done 8/8 rank=1 seed=1 noise=0.1
+sweep finished: 8/8 tasks in 59.0s
+
+real	1m0.944s
+user	7m1.884s
+sys	0m8.472s

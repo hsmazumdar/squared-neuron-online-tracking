@@ -1,0 +1,22 @@
+16 tasks, 0 already done, 16 to run, workers=8
+[   12.9s] done 1/16 abrupt rank=8 seed=0 noise=0.1 (12.8s)
+[   13.2s] done 2/16 abrupt rank=8 seed=1000 noise=0.1 (13.1s)
+[   13.3s] done 3/16 rotate_slow rank=8 seed=0 noise=0.1 (13.2s)
+[   13.3s] done 4/16 eigdrift rank=8 seed=0 noise=0.1 (13.2s)
+[   13.3s] done 5/16 rotate_fast rank=8 seed=1000 noise=0.1 (13.2s)
+[   13.4s] done 6/16 eigdrift rank=8 seed=1000 noise=0.1 (13.3s)
+[   13.8s] done 7/16 rotate_slow rank=8 seed=1000 noise=0.1 (13.8s)
+[   13.8s] done 8/16 rotate_fast rank=8 seed=0 noise=0.1 (13.8s)
+[   21.6s] done 9/16 abrupt rank=2 seed=1000 noise=0.1 (8.7s)
+[   21.7s] done 10/16 eigdrift rank=2 seed=1000 noise=0.1 (8.4s)
+[   21.7s] done 11/16 abrupt rank=2 seed=0 noise=0.1 (8.5s)
+[   21.8s] done 12/16 rotate_fast rank=2 seed=1000 noise=0.1 (8.5s)
+[   22.1s] done 13/16 rotate_slow rank=2 seed=1000 noise=0.1 (8.9s)
+[   22.2s] done 14/16 rotate_slow rank=2 seed=0 noise=0.1 (8.8s)
+[   22.5s] done 15/16 rotate_fast rank=2 seed=0 noise=0.1 (8.6s)
+[   22.5s] done 16/16 eigdrift rank=2 seed=0 noise=0.1 (8.7s)
+sweep finished: 16/16 tasks in 22.6s
+
+real	0m23.270s
+user	2m41.441s
+sys	0m1.799s

@@ -1,0 +1,5 @@
+# yosys ESTIMATE only: bare core (no UART wrapper), sq program, WD=32 (needs prog_sq.mem = ../rtl/mem/prog_sq_wd32.mem in this dir)
+read_verilog ../rtl/sqnlms_core.v
+chparam -set WD 32 -set F 24 -set FR 30 sqnlms_core
+synth_xilinx -family xc6s -top sqnlms_core
+tee -o stat_core_sq_wd32.txt stat

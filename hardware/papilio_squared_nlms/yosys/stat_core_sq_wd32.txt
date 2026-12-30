@@ -1,0 +1,35 @@
+
+4. Printing statistics.
+
+=== sqnlms_core ===
+
+   Number of wires:               1305
+   Number of wire bits:           6986
+   Number of public wires:          50
+   Number of public wire bits:    1127
+   Number of ports:                 10
+   Number of port bits:            111
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               2504
+     BUFG                            1
+     CARRY4                         96
+     DSP48A1                         7
+     FDCE                          293
+     FDPE                            1
+     FDRE                            1
+     IBUF                           45
+     INV                           395
+     LUT1                           15
+     LUT2                          345
+     LUT3                          483
+     LUT4                          209
+     LUT5                          130
+     LUT6                          268
+     MUXF7                         117
+     MUXF8                          23
+     OBUF                           66
+     RAMB16BWER                      2
+     RAMB8BWER                       7
+

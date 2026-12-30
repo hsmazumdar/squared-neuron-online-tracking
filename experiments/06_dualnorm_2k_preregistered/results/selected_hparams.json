@@ -1,0 +1,1202 @@
+{
+"abrupt|2|0|static": {},
+"abrupt|2|0|squared_k1x": {
+"mu": 0.6
+},
+"abrupt|2|0|dual_k1x": {
+"mu_a": 0.03,
+"mu_w": 1
+},
+"abrupt|2|0|dual_k2x": {
+"mu_a": 0.03,
+"mu_w": 1
+},
+"abrupt|2|0|fix_k1x": {
+"mu_a": 0.03,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"abrupt|2|0|fix_k2x": {
+"mu_a": 0.003,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"abrupt|2|0|fq_nlms": {
+"mu": 1
+},
+"abrupt|2|0|rls_trunc": {
+"lambda": 0.98
+},
+"abrupt|2|0|rls_full": {
+"lambda": 0.99
+},
+"abrupt|2|0|rt_win": {
+"W": 192,
+"alpha": 0.001,
+"R": 5
+},
+"abrupt|2|0.1|static": {},
+"abrupt|2|0.1|squared_k1x": {
+"mu": 0.6
+},
+"abrupt|2|0.1|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 1
+},
+"abrupt|2|0.1|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 1
+},
+"abrupt|2|0.1|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"abrupt|2|0.1|fix_k2x": {
+"mu_a": 0.003,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"abrupt|2|0.1|fq_nlms": {
+"mu": 1
+},
+"abrupt|2|0.1|rls_trunc": {
+"lambda": 0.98
+},
+"abrupt|2|0.1|rls_full": {
+"lambda": 0.99
+},
+"abrupt|2|0.1|rt_win": {
+"W": 192,
+"alpha": 0.01,
+"R": 5
+},
+"abrupt|4|0|static": {},
+"abrupt|4|0|squared_k1x": {
+"mu": 1
+},
+"abrupt|4|0|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 1.5
+},
+"abrupt|4|0|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 1.5
+},
+"abrupt|4|0|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 1.5,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"abrupt|4|0|fix_k2x": {
+"mu_a": 0.03,
+"mu_w": 1.5,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"abrupt|4|0|fq_nlms": {
+"mu": 1
+},
+"abrupt|4|0|rls_trunc": {
+"lambda": 0.98
+},
+"abrupt|4|0|rls_full": {
+"lambda": 0.98
+},
+"abrupt|4|0|rt_win": {
+"W": 192,
+"alpha": 0.001,
+"R": 5
+},
+"abrupt|4|0.1|static": {},
+"abrupt|4|0.1|squared_k1x": {
+"mu": 0.6
+},
+"abrupt|4|0.1|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 1
+},
+"abrupt|4|0.1|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 1
+},
+"abrupt|4|0.1|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"abrupt|4|0.1|fix_k2x": {
+"mu_a": 0.01,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"abrupt|4|0.1|fq_nlms": {
+"mu": 1
+},
+"abrupt|4|0.1|rls_trunc": {
+"lambda": 0.99
+},
+"abrupt|4|0.1|rls_full": {
+"lambda": 0.99
+},
+"abrupt|4|0.1|rt_win": {
+"W": 250,
+"alpha": 0.01,
+"R": 5
+},
+"abrupt|8|0|static": {},
+"abrupt|8|0|squared_k1x": {
+"mu": 1
+},
+"abrupt|8|0|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 1
+},
+"abrupt|8|0|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 1
+},
+"abrupt|8|0|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"abrupt|8|0|fix_k2x": {
+"mu_a": 0.003,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"abrupt|8|0|fq_nlms": {
+"mu": 1
+},
+"abrupt|8|0|rls_trunc": {
+"lambda": 0.99
+},
+"abrupt|8|0|rls_full": {
+"lambda": 0.99
+},
+"abrupt|8|0|rt_win": {
+"W": 250,
+"alpha": 0.01,
+"R": 5
+},
+"abrupt|8|0.1|static": {},
+"abrupt|8|0.1|squared_k1x": {
+"mu": 0.6
+},
+"abrupt|8|0.1|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 1
+},
+"abrupt|8|0.1|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 1
+},
+"abrupt|8|0.1|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"abrupt|8|0.1|fix_k2x": {
+"mu_a": 0.003,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"abrupt|8|0.1|fq_nlms": {
+"mu": 1
+},
+"abrupt|8|0.1|rls_trunc": {
+"lambda": 0.99
+},
+"abrupt|8|0.1|rls_full": {
+"lambda": 0.99
+},
+"abrupt|8|0.1|rt_win": {
+"W": 250,
+"alpha": 0.01,
+"R": 5
+},
+"rotate_slow|2|0|static": {},
+"rotate_slow|2|0|squared_k1x": {
+"mu": 1.5
+},
+"rotate_slow|2|0|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 1.9
+},
+"rotate_slow|2|0|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 1.9
+},
+"rotate_slow|2|0|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 1.9,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"rotate_slow|2|0|fix_k2x": {
+"mu_a": 0.6,
+"mu_w": 0.6,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"rotate_slow|2|0|fq_nlms": {
+"mu": 1.5
+},
+"rotate_slow|2|0|rls_trunc": {
+"lambda": 0.97
+},
+"rotate_slow|2|0|rls_full": {
+"lambda": 0.97
+},
+"rotate_slow|2|0|rt_win": {
+"W": 192,
+"alpha": 1e-05,
+"R": 5
+},
+"rotate_slow|2|0.1|static": {},
+"rotate_slow|2|0.1|squared_k1x": {
+"mu": 0.1
+},
+"rotate_slow|2|0.1|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 0.1
+},
+"rotate_slow|2|0.1|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 0.1
+},
+"rotate_slow|2|0.1|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 0.1,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"rotate_slow|2|0.1|fix_k2x": {
+"mu_a": 0.003,
+"mu_w": 0.1,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"rotate_slow|2|0.1|fq_nlms": {
+"mu": 0.3
+},
+"rotate_slow|2|0.1|rls_trunc": {
+"lambda": 0.995
+},
+"rotate_slow|2|0.1|rls_full": {
+"lambda": 0.998
+},
+"rotate_slow|2|0.1|rt_win": {
+"W": 500,
+"alpha": 0.001,
+"R": 5
+},
+"rotate_slow|4|0|static": {},
+"rotate_slow|4|0|squared_k1x": {
+"mu": 1.5
+},
+"rotate_slow|4|0|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 1.5
+},
+"rotate_slow|4|0|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 1.5
+},
+"rotate_slow|4|0|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 1.5,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"rotate_slow|4|0|fix_k2x": {
+"mu_a": 0.6,
+"mu_w": 0.6,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"rotate_slow|4|0|fq_nlms": {
+"mu": 1.5
+},
+"rotate_slow|4|0|rls_trunc": {
+"lambda": 0.97
+},
+"rotate_slow|4|0|rls_full": {
+"lambda": 0.97
+},
+"rotate_slow|4|0|rt_win": {
+"W": 192,
+"alpha": 1e-05,
+"R": 5
+},
+"rotate_slow|4|0.1|static": {},
+"rotate_slow|4|0.1|squared_k1x": {
+"mu": 0.3
+},
+"rotate_slow|4|0.1|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 0.3
+},
+"rotate_slow|4|0.1|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 0.3
+},
+"rotate_slow|4|0.1|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 0.3,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"rotate_slow|4|0.1|fix_k2x": {
+"mu_a": 0.003,
+"mu_w": 0.3,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"rotate_slow|4|0.1|fq_nlms": {
+"mu": 0.3
+},
+"rotate_slow|4|0.1|rls_trunc": {
+"lambda": 0.995
+},
+"rotate_slow|4|0.1|rls_full": {
+"lambda": 0.998
+},
+"rotate_slow|4|0.1|rt_win": {
+"W": 500,
+"alpha": 0.001,
+"R": 5
+},
+"rotate_slow|8|0|static": {},
+"rotate_slow|8|0|squared_k1x": {
+"mu": 1.5
+},
+"rotate_slow|8|0|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 1.5
+},
+"rotate_slow|8|0|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 1.5
+},
+"rotate_slow|8|0|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 1.5,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"rotate_slow|8|0|fix_k2x": {
+"mu_a": 0.3,
+"mu_w": 0.6,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"rotate_slow|8|0|fq_nlms": {
+"mu": 1.5
+},
+"rotate_slow|8|0|rls_trunc": {
+"lambda": 0.97
+},
+"rotate_slow|8|0|rls_full": {
+"lambda": 0.97
+},
+"rotate_slow|8|0|rt_win": {
+"W": 192,
+"alpha": 1e-05,
+"R": 5
+},
+"rotate_slow|8|0.1|static": {},
+"rotate_slow|8|0.1|squared_k1x": {
+"mu": 0.3
+},
+"rotate_slow|8|0.1|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 0.3
+},
+"rotate_slow|8|0.1|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 0.3
+},
+"rotate_slow|8|0.1|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 0.3,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"rotate_slow|8|0.1|fix_k2x": {
+"mu_a": 0.03,
+"mu_w": 0.3,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"rotate_slow|8|0.1|fq_nlms": {
+"mu": 0.3
+},
+"rotate_slow|8|0.1|rls_trunc": {
+"lambda": 0.998
+},
+"rotate_slow|8|0.1|rls_full": {
+"lambda": 0.998
+},
+"rotate_slow|8|0.1|rt_win": {
+"W": 500,
+"alpha": 0.001,
+"R": 5
+},
+"rotate_fast|2|0|static": {},
+"rotate_fast|2|0|squared_k1x": {
+"mu": 1.5
+},
+"rotate_fast|2|0|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 1.9
+},
+"rotate_fast|2|0|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 1.9
+},
+"rotate_fast|2|0|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 1.9,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"rotate_fast|2|0|fix_k2x": {
+"mu_a": 0.3,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"rotate_fast|2|0|fq_nlms": {
+"mu": 1.5
+},
+"rotate_fast|2|0|rls_trunc": {
+"lambda": 0.97
+},
+"rotate_fast|2|0|rls_full": {
+"lambda": 0.97
+},
+"rotate_fast|2|0|rt_win": {
+"W": 192,
+"alpha": 0.0001,
+"R": 5
+},
+"rotate_fast|2|0.1|static": {},
+"rotate_fast|2|0.1|squared_k1x": {
+"mu": 0.3
+},
+"rotate_fast|2|0.1|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 0.3
+},
+"rotate_fast|2|0.1|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 0.3
+},
+"rotate_fast|2|0.1|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 0.3,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"rotate_fast|2|0.1|fix_k2x": {
+"mu_a": 0.01,
+"mu_w": 0.3,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"rotate_fast|2|0.1|fq_nlms": {
+"mu": 0.6
+},
+"rotate_fast|2|0.1|rls_trunc": {
+"lambda": 0.99
+},
+"rotate_fast|2|0.1|rls_full": {
+"lambda": 0.995
+},
+"rotate_fast|2|0.1|rt_win": {
+"W": 500,
+"alpha": 0.001,
+"R": 5
+},
+"rotate_fast|4|0|static": {},
+"rotate_fast|4|0|squared_k1x": {
+"mu": 1.5
+},
+"rotate_fast|4|0|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 1.5
+},
+"rotate_fast|4|0|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 1.5
+},
+"rotate_fast|4|0|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 1.5,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"rotate_fast|4|0|fix_k2x": {
+"mu_a": 0.3,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"rotate_fast|4|0|fq_nlms": {
+"mu": 1.5
+},
+"rotate_fast|4|0|rls_trunc": {
+"lambda": 0.97
+},
+"rotate_fast|4|0|rls_full": {
+"lambda": 0.97
+},
+"rotate_fast|4|0|rt_win": {
+"W": 192,
+"alpha": 0.0001,
+"R": 5
+},
+"rotate_fast|4|0.1|static": {},
+"rotate_fast|4|0.1|squared_k1x": {
+"mu": 0.3
+},
+"rotate_fast|4|0.1|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 0.6
+},
+"rotate_fast|4|0.1|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 0.6
+},
+"rotate_fast|4|0.1|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 0.6,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"rotate_fast|4|0.1|fix_k2x": {
+"mu_a": 0.01,
+"mu_w": 0.6,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"rotate_fast|4|0.1|fq_nlms": {
+"mu": 0.6
+},
+"rotate_fast|4|0.1|rls_trunc": {
+"lambda": 0.99
+},
+"rotate_fast|4|0.1|rls_full": {
+"lambda": 0.995
+},
+"rotate_fast|4|0.1|rt_win": {
+"W": 500,
+"alpha": 0.001,
+"R": 5
+},
+"rotate_fast|8|0|static": {},
+"rotate_fast|8|0|squared_k1x": {
+"mu": 1.5
+},
+"rotate_fast|8|0|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 1.5
+},
+"rotate_fast|8|0|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 1.5
+},
+"rotate_fast|8|0|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 1.5,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"rotate_fast|8|0|fix_k2x": {
+"mu_a": 0.01,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"rotate_fast|8|0|fq_nlms": {
+"mu": 1.5
+},
+"rotate_fast|8|0|rls_trunc": {
+"lambda": 0.97
+},
+"rotate_fast|8|0|rls_full": {
+"lambda": 0.97
+},
+"rotate_fast|8|0|rt_win": {
+"W": 192,
+"alpha": 0.0001,
+"R": 5
+},
+"rotate_fast|8|0.1|static": {},
+"rotate_fast|8|0.1|squared_k1x": {
+"mu": 0.6
+},
+"rotate_fast|8|0.1|dual_k1x": {
+"mu_a": 0.003,
+"mu_w": 0.6
+},
+"rotate_fast|8|0.1|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 0.6
+},
+"rotate_fast|8|0.1|fix_k1x": {
+"mu_a": 0.003,
+"mu_w": 0.6,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.005
+},
+"rotate_fast|8|0.1|fix_k2x": {
+"mu_a": 0.003,
+"mu_w": 0.6,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"rotate_fast|8|0.1|fq_nlms": {
+"mu": 0.6
+},
+"rotate_fast|8|0.1|rls_trunc": {
+"lambda": 0.995
+},
+"rotate_fast|8|0.1|rls_full": {
+"lambda": 0.995
+},
+"rotate_fast|8|0.1|rt_win": {
+"W": 500,
+"alpha": 0.001,
+"R": 5
+},
+"eigdrift|2|0|static": {},
+"eigdrift|2|0|squared_k1x": {
+"mu": 0.1
+},
+"eigdrift|2|0|dual_k1x": {
+"mu_a": 1.0,
+"mu_w": 0.03
+},
+"eigdrift|2|0|dual_k2x": {
+"mu_a": 1.0,
+"mu_w": 0.03
+},
+"eigdrift|2|0|fix_k1x": {
+"mu_a": 0.01,
+"mu_w": 1.5,
+"tau": 0.05,
+"Ts": 125,
+"eta": 0.02
+},
+"eigdrift|2|0|fix_k2x": {
+"mu_a": 1.0,
+"mu_w": 0.3,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"eigdrift|2|0|fq_nlms": {
+"mu": 1.5
+},
+"eigdrift|2|0|rls_trunc": {
+"lambda": 0.97
+},
+"eigdrift|2|0|rls_full": {
+"lambda": 0.97
+},
+"eigdrift|2|0|rt_win": {
+"W": 192,
+"alpha": 1e-05,
+"R": 5
+},
+"eigdrift|2|0.1|static": {},
+"eigdrift|2|0.1|squared_k1x": {
+"mu": 1.5
+},
+"eigdrift|2|0.1|dual_k1x": {
+"mu_a": 0.3,
+"mu_w": 0.03
+},
+"eigdrift|2|0.1|dual_k2x": {
+"mu_a": 0.3,
+"mu_w": 0.03
+},
+"eigdrift|2|0.1|fix_k1x": {
+"mu_a": 1.0,
+"mu_w": 0.03,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"eigdrift|2|0.1|fix_k2x": {
+"mu_a": 1.0,
+"mu_w": 0.03,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"eigdrift|2|0.1|fq_nlms": {
+"mu": 0.6
+},
+"eigdrift|2|0.1|rls_trunc": {
+"lambda": 0.995
+},
+"eigdrift|2|0.1|rls_full": {
+"lambda": 0.995
+},
+"eigdrift|2|0.1|rt_win": {
+"W": 500,
+"alpha": 0.001,
+"R": 5
+},
+"eigdrift|4|0|static": {},
+"eigdrift|4|0|squared_k1x": {
+"mu": 0.3
+},
+"eigdrift|4|0|dual_k1x": {
+"mu_a": 1.0,
+"mu_w": 0.03
+},
+"eigdrift|4|0|dual_k2x": {
+"mu_a": 1.0,
+"mu_w": 0.03
+},
+"eigdrift|4|0|fix_k1x": {
+"mu_a": 1.0,
+"mu_w": 0.03,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"eigdrift|4|0|fix_k2x": {
+"mu_a": 1.0,
+"mu_w": 0.03,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"eigdrift|4|0|fq_nlms": {
+"mu": 1.5
+},
+"eigdrift|4|0|rls_trunc": {
+"lambda": 0.97
+},
+"eigdrift|4|0|rls_full": {
+"lambda": 0.97
+},
+"eigdrift|4|0|rt_win": {
+"W": 192,
+"alpha": 0.0001,
+"R": 5
+},
+"eigdrift|4|0.1|static": {},
+"eigdrift|4|0.1|squared_k1x": {
+"mu": 0.3
+},
+"eigdrift|4|0.1|dual_k1x": {
+"mu_a": 0.3,
+"mu_w": 0.03
+},
+"eigdrift|4|0.1|dual_k2x": {
+"mu_a": 0.3,
+"mu_w": 0.03
+},
+"eigdrift|4|0.1|fix_k1x": {
+"mu_a": 0.3,
+"mu_w": 0.03,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"eigdrift|4|0.1|fix_k2x": {
+"mu_a": 0.3,
+"mu_w": 0.03,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"eigdrift|4|0.1|fq_nlms": {
+"mu": 0.6
+},
+"eigdrift|4|0.1|rls_trunc": {
+"lambda": 0.995
+},
+"eigdrift|4|0.1|rls_full": {
+"lambda": 0.995
+},
+"eigdrift|4|0.1|rt_win": {
+"W": 500,
+"alpha": 0.001,
+"R": 5
+},
+"eigdrift|8|0|static": {},
+"eigdrift|8|0|squared_k1x": {
+"mu": 0.6
+},
+"eigdrift|8|0|dual_k1x": {
+"mu_a": 1.0,
+"mu_w": 0.1
+},
+"eigdrift|8|0|dual_k2x": {
+"mu_a": 1.0,
+"mu_w": 0.1
+},
+"eigdrift|8|0|fix_k1x": {
+"mu_a": 0.6,
+"mu_w": 0.1,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"eigdrift|8|0|fix_k2x": {
+"mu_a": 0.6,
+"mu_w": 0.1,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"eigdrift|8|0|fq_nlms": {
+"mu": 1.5
+},
+"eigdrift|8|0|rls_trunc": {
+"lambda": 0.97
+},
+"eigdrift|8|0|rls_full": {
+"lambda": 0.97
+},
+"eigdrift|8|0|rt_win": {
+"W": 192,
+"alpha": 0.0001,
+"R": 5
+},
+"eigdrift|8|0.1|static": {},
+"eigdrift|8|0.1|squared_k1x": {
+"mu": 0.3
+},
+"eigdrift|8|0.1|dual_k1x": {
+"mu_a": 0.6,
+"mu_w": 0.03
+},
+"eigdrift|8|0.1|dual_k2x": {
+"mu_a": 0.6,
+"mu_w": 0.03
+},
+"eigdrift|8|0.1|fix_k1x": {
+"mu_a": 0.6,
+"mu_w": 0.1,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"eigdrift|8|0.1|fix_k2x": {
+"mu_a": 0.6,
+"mu_w": 0.1,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"eigdrift|8|0.1|fq_nlms": {
+"mu": 0.6
+},
+"eigdrift|8|0.1|rls_trunc": {
+"lambda": 0.995
+},
+"eigdrift|8|0.1|rls_full": {
+"lambda": 0.995
+},
+"eigdrift|8|0.1|rt_win": {
+"W": 500,
+"alpha": 0.001,
+"R": 5
+},
+"mixed|2|0|static": {},
+"mixed|2|0|squared_k1x": {
+"mu": 1.5
+},
+"mixed|2|0|dual_k1x": {
+"mu_a": 0.6,
+"mu_w": 0.6
+},
+"mixed|2|0|dual_k2x": {
+"mu_a": 0.6,
+"mu_w": 0.6
+},
+"mixed|2|0|fix_k1x": {
+"mu_a": 1.0,
+"mu_w": 0.6,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"mixed|2|0|fix_k2x": {
+"mu_a": 1.0,
+"mu_w": 0.6,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"mixed|2|0|fq_nlms": {
+"mu": 1.5
+},
+"mixed|2|0|rls_trunc": {
+"lambda": 0.97
+},
+"mixed|2|0|rls_full": {
+"lambda": 0.97
+},
+"mixed|2|0|rt_win": {
+"W": 192,
+"alpha": 0.0001,
+"R": 5
+},
+"mixed|2|0.1|static": {},
+"mixed|2|0.1|squared_k1x": {
+"mu": 1.5
+},
+"mixed|2|0.1|dual_k1x": {
+"mu_a": 0.3,
+"mu_w": 0.3
+},
+"mixed|2|0.1|dual_k2x": {
+"mu_a": 0.01,
+"mu_w": 0.6
+},
+"mixed|2|0.1|fix_k1x": {
+"mu_a": 0.6,
+"mu_w": 0.3,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.005
+},
+"mixed|2|0.1|fix_k2x": {
+"mu_a": 0.6,
+"mu_w": 0.3,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"mixed|2|0.1|fq_nlms": {
+"mu": 0.6
+},
+"mixed|2|0.1|rls_trunc": {
+"lambda": 0.99
+},
+"mixed|2|0.1|rls_full": {
+"lambda": 0.99
+},
+"mixed|2|0.1|rt_win": {
+"W": 250,
+"alpha": 0.001,
+"R": 5
+},
+"mixed|4|0|static": {},
+"mixed|4|0|squared_k1x": {
+"mu": 0.3
+},
+"mixed|4|0|dual_k1x": {
+"mu_a": 1.0,
+"mu_w": 0.3
+},
+"mixed|4|0|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 1.5
+},
+"mixed|4|0|fix_k1x": {
+"mu_a": 0.1,
+"mu_w": 1,
+"tau": 0.05,
+"Ts": 125,
+"eta": 0.02
+},
+"mixed|4|0|fix_k2x": {
+"mu_a": 0.6,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"mixed|4|0|fq_nlms": {
+"mu": 1.5
+},
+"mixed|4|0|rls_trunc": {
+"lambda": 0.97
+},
+"mixed|4|0|rls_full": {
+"lambda": 0.97
+},
+"mixed|4|0|rt_win": {
+"W": 192,
+"alpha": 0.0001,
+"R": 5
+},
+"mixed|4|0.1|static": {},
+"mixed|4|0.1|squared_k1x": {
+"mu": 0.3
+},
+"mixed|4|0.1|dual_k1x": {
+"mu_a": 0.6,
+"mu_w": 0.3
+},
+"mixed|4|0.1|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 0.6
+},
+"mixed|4|0.1|fix_k1x": {
+"mu_a": 0.1,
+"mu_w": 1,
+"tau": 0.05,
+"Ts": 250,
+"eta": 0.005
+},
+"mixed|4|0.1|fix_k2x": {
+"mu_a": 0.3,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.02
+},
+"mixed|4|0.1|fq_nlms": {
+"mu": 0.6
+},
+"mixed|4|0.1|rls_trunc": {
+"lambda": 0.99
+},
+"mixed|4|0.1|rls_full": {
+"lambda": 0.995
+},
+"mixed|4|0.1|rt_win": {
+"W": 500,
+"alpha": 0.001,
+"R": 5
+},
+"mixed|8|0|static": {},
+"mixed|8|0|squared_k1x": {
+"mu": 0.6
+},
+"mixed|8|0|dual_k1x": {
+"mu_a": 0.6,
+"mu_w": 0.3
+},
+"mixed|8|0|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 1.5
+},
+"mixed|8|0|fix_k1x": {
+"mu_a": 0.3,
+"mu_w": 1,
+"tau": 0.05,
+"Ts": 125,
+"eta": 0.02
+},
+"mixed|8|0|fix_k2x": {
+"mu_a": 0.6,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 250,
+"eta": 0.02
+},
+"mixed|8|0|fq_nlms": {
+"mu": 1.5
+},
+"mixed|8|0|rls_trunc": {
+"lambda": 0.97
+},
+"mixed|8|0|rls_full": {
+"lambda": 0.97
+},
+"mixed|8|0|rt_win": {
+"W": 192,
+"alpha": 0.0001,
+"R": 5
+},
+"mixed|8|0.1|static": {},
+"mixed|8|0.1|squared_k1x": {
+"mu": 0.6
+},
+"mixed|8|0.1|dual_k1x": {
+"mu_a": 0.6,
+"mu_w": 0.3
+},
+"mixed|8|0.1|dual_k2x": {
+"mu_a": 0.003,
+"mu_w": 0.6
+},
+"mixed|8|0.1|fix_k1x": {
+"mu_a": 0.03,
+"mu_w": 0.6,
+"tau": 0.05,
+"Ts": 250,
+"eta": 0.02
+},
+"mixed|8|0.1|fix_k2x": {
+"mu_a": 0.1,
+"mu_w": 1,
+"tau": 0.02,
+"Ts": 125,
+"eta": 0.02
+},
+"mixed|8|0.1|fq_nlms": {
+"mu": 0.6
+},
+"mixed|8|0.1|rls_trunc": {
+"lambda": 0.99
+},
+"mixed|8|0.1|rls_full": {
+"lambda": 0.995
+},
+"mixed|8|0.1|rt_win": {
+"W": 500,
+"alpha": 0.01,
+"R": 5
+}
+}

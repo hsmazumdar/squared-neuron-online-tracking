@@ -1,0 +1,6 @@
+python 3.13.5
+numpy 2.5.5
+scipy 1.18.1
+matplotlib 3.11.2
+Linux-6.12.115+-x86_64-with-glibc2.41
+nproc 8; workers 7; OMP/OPENBLAS threads 1

@@ -1,0 +1,66 @@
+{
+ "sq_vs_ranktrunc_verdict_counts": [
+  {
+   "noise": 0.0,
+   "metric": "shift_nrmse",
+   "ranktrunc better": 6,
+   "squared better": 0,
+   "statistically different but within tie margin": 18,
+   "tie (CI includes 0)": 1
+  },
+  {
+   "noise": 0.0,
+   "metric": "test_nrmse",
+   "ranktrunc better": 6,
+   "squared better": 0,
+   "statistically different but within tie margin": 19,
+   "tie (CI includes 0)": 0
+  },
+  {
+   "noise": 0.1,
+   "metric": "shift_nrmse",
+   "ranktrunc better": 7,
+   "squared better": 1,
+   "statistically different but within tie margin": 13,
+   "tie (CI includes 0)": 4
+  },
+  {
+   "noise": 0.1,
+   "metric": "test_nrmse",
+   "ranktrunc better": 5,
+   "squared better": 1,
+   "statistically different but within tie margin": 15,
+   "tie (CI includes 0)": 4
+  }
+ ],
+ "sq_vs_relu_matched_params_verdict_counts": [
+  {
+   "noise": 0.0,
+   "metric": "shift_nrmse",
+   "squared better": 23,
+   "statistically different but within tie margin": 2,
+   "tie (CI includes 0)": 0
+  },
+  {
+   "noise": 0.0,
+   "metric": "test_nrmse",
+   "squared better": 23,
+   "statistically different but within tie margin": 1,
+   "tie (CI includes 0)": 1
+  },
+  {
+   "noise": 0.1,
+   "metric": "shift_nrmse",
+   "squared better": 23,
+   "statistically different but within tie margin": 1,
+   "tie (CI includes 0)": 1
+  },
+  {
+   "noise": 0.1,
+   "metric": "test_nrmse",
+   "squared better": 24,
+   "statistically different but within tie margin": 0,
+   "tie (CI includes 0)": 1
+  }
+ ]
+}

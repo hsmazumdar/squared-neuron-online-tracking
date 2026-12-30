@@ -1,0 +1,151 @@
+{
+ "experiment": "online adaptation on drifting low-rank quadratic targets: squared-input network vs rank-truncated quadratic ridge (exp03)",
+ "d": 16,
+ "ranks": [
+  2,
+  4,
+  8
+ ],
+ "noise_levels": [
+  0,
+  0.1
+ ],
+ "scenarios": [
+  "abrupt",
+  "rotate_slow",
+  "rotate_fast",
+  "eigdrift"
+ ],
+ "eval_seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "tuning_seeds": [
+  1000,
+  1001
+ ],
+ "base_seed": 20261230,
+ "burn_in": 2000,
+ "burn_in_holdout": 500,
+ "stream_len": 16000,
+ "switch_every": 4000,
+ "rotation_speed_deg_per_1000": {
+  "rotate_slow": 5,
+  "rotate_fast": 20
+ },
+ "rotation_generator": "random skew-symmetric G (N(0,1) entries, G-G^T), scaled so its largest |eigenvalue| (fastest plane rotation rate) = 1; U_{t+1} = expm(theta G) U_t with theta = speed in rad/sample; rotation starts after burn-in",
+ "eigdrift": {
+  "flip_samples": 8000,
+  "flip_rule": "lambda_1(t) = lambda_1(0) cos(pi min(t,8000)/8000) (positive -> negative)",
+  "other_rule": "lambda_j(t) = lambda_j(0) (1 + 0.5 s_j sin(2 pi t / 16000)), s_j random +-1",
+  "renormalised_each_sample": true
+ },
+ "eig_magnitude_range": [
+  0.5,
+  1.5
+ ],
+ "sign_rule": "ceil(r/2) positive, floor(r/2) negative eigenvalues",
+ "variance_normalisation": "analytic: Var(x^T Q x) = 2||Q||_F^2 = 1 for x ~ N(0,I) at every sample (exp02 normalised empirically on the training set; equivalent in expectation)",
+ "noise_applies_to": "observed labels used for updates/tuning; all reported nRMSE scored against clean targets (clean sd = 1)",
+ "methods": {
+  "static": "burn-in rank-truncated ridge (k=rank) fit, never updated",
+  "squared_k1x": "squared net k=rank, warm start = factorised burn-in rank-truncated fit (w_j = sqrt|b_j| u_j, a_j = sign b_j), normalised-LMS online SGD on all params (c,v,a,W)",
+  "squared_k2x": "squared net k=2*rank, warm start from burn-in rank-truncated fit with 2*rank components, NLMS",
+  "relu": "one-hidden-layer ReLU MLP with parameter count matched to squared k=rank (h = round((17k+16)/18)), burn-in trained by full-batch Adam (lrs .003/.01/.03 x 2 inits, holdout selection), NLMS online",
+  "rt_win_R100": "rank-truncated quadratic ridge (k=rank), sliding window W, refit every 100 samples (full sym-quadratic ridge -> top-k |eig| -> refit coeffs+linear+intercept, as exp02)",
+  "rt_win_R1000": "same, refit every 1000 samples",
+  "rls_full": "RLS with forgetting factor on [1, x, upper-tri x_i x_j] (153 features), warm-started from burn-in ridge",
+  "rls_trunc": "same RLS, prediction from its Q truncated to top-k |eig| (k=rank) every 10 samples, intercept += sum of dropped eigenvalues (keeps mean), no refit"
+ },
+ "grids": {
+  "nlms_mu": [
+   0.001,
+   0.003,
+   0.01,
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1
+  ],
+  "rls_lambda": [
+   0.98,
+   0.99,
+   0.995,
+   0.998,
+   0.999,
+   0.9995,
+   0.9998,
+   0.9999
+  ],
+  "window_W": [
+   500,
+   1000,
+   2000,
+   4000
+  ],
+  "window_alpha": [
+   0.000001,
+   0.001
+  ]
+ },
+ "tuning_rule": "per (scenario, rank, noise, method): config with lowest mean prequential MSE against the OBSERVED (noisy) labels over the 2 tuning seeds; diverged configs excluded; 8 configs per method (rls_full and rls_trunc each select among the same 8 lambdas)",
+ "burn_in_ridge_alphas": [
+  1e-8,
+  1e-7,
+  0.000001,
+  0.00001,
+  0.0001,
+  0.001,
+  0.01,
+  0.1,
+  1,
+  10,
+  100
+ ],
+ "ridge_alpha_scaling": "penalty = alpha * n * ||beta||^2, intercept unpenalised (centred) - as exp02",
+ "rls_trunc_every": 10,
+ "block": 50,
+ "angle_every": 100,
+ "recovery_window": 100,
+ "recovery_thresholds": [
+  0.1,
+  0.2
+ ],
+ "recovery_rule": "after each switch s, first t >= s+99 whose trailing 100-sample window (entirely post-switch) has clean nRMSE <= threshold; recovery = t-s+1 samples; never -> censored at 4000 (segment length) and counted",
+ "divergence_rule": "any non-finite or |prediction| > 1e6 -> config diverged",
+ "nlms_eps": 1e-8,
+ "eigh_flops_estimate": "9 d^3 (Golub & Van Loan symmetric QR with vectors), split half mults / half adds",
+ "cholesky_flops_estimate": "p^3/3 mults + p^3/3 adds, plus 2 triangular solves p^2 mults + p^2 adds",
+ "bootstrap_resamples": 10000,
+ "bootstrap_seed": 7,
+ "tie_margin_nrmse": 0.01,
+ "workers": 7,
+ "grids_ext": {
+  "nlms_mu": [
+   1.5
+  ],
+  "rls_lambda": [
+   0.95,
+   0.97
+  ],
+  "window_W": [
+   250
+  ],
+  "window_alpha": [
+   0.000001,
+   0.001
+  ],
+  "note": "added after the main sweep because noiseless selections hit grid edges (mu=1, lambda=0.98, W=500 everywhere); run as a separate pass (results/raw_ext) on the same streams, merged as extra configs; selection still on tuning seeds only. ReLU (not at edge) not extended. Final per-method budgets: squared 9, RLS 10, window 10, ReLU 8 configs."
+ }
+}

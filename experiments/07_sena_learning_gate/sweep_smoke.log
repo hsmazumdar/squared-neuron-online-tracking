@@ -1,0 +1,12 @@
+2026-12-29 18:44:53 START smoke jobs=10 workers=3
+2026-12-29 18:45:02 1/10 mnist16 seed=1000 ok 9.0s elapsed=9s
+2026-12-29 18:45:11 2/10 mnist16 seed=1001 ok 8.4s elapsed=17s
+2026-12-29 18:45:17 3/10 xor2d seed=1000 ok 6.4s elapsed=24s
+2026-12-29 18:45:23 4/10 xor2d seed=1001 ok 6.5s elapsed=30s
+2026-12-29 18:45:24 5/10 symmetry seed=1000 ok 0.4s elapsed=31s
+2026-12-29 18:45:24 6/10 symmetry seed=1001 ok 0.6s elapsed=31s
+2026-12-29 18:45:28 7/10 logic663 seed=1000 ok 3.7s elapsed=35s
+2026-12-29 18:45:29 8/10 digits seed=1001 ok 35.4s elapsed=35s
+2026-12-29 18:45:31 9/10 digits seed=1000 ok 38.4s elapsed=38s
+2026-12-29 18:45:32 10/10 logic663 seed=1001 ok 3.6s elapsed=39s
+2026-12-29 18:45:32 DONE smoke in 39s

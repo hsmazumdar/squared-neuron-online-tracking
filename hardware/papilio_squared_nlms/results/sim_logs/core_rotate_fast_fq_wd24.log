@@ -1,0 +1,2 @@
+RESULT samples=2048 yhat_mismatch=0 state_word_mismatch=0 (of 313344) cycles_min=4190 cycles_max=4190 cycle_model=4190 cycle_mismatch=0 PASS
+/workspace/papilio_squared_nlms/tb/tb_core.v:50: $finish called at 96020550000 (1ps)

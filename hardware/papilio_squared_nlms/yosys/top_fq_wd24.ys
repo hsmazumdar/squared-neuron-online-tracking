@@ -1,0 +1,4 @@
+# yosys ESTIMATE only (not an ISE result): full Papilio top for 'fq', WD=24
+read_verilog -defer ../rtl/uart_rx.v ../rtl/uart_tx.v ../rtl/sqnlms_core.v ../rtl/papilio_sqnlms_top.v ../rtl/papilio_fq_top.v
+synth_xilinx -family xc6s -top papilio_fq_top
+tee -o stat_top_fq_wd24.txt stat

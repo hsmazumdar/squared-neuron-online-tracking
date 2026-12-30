@@ -1,0 +1,112 @@
+{
+  "experiment": "squared-input neuron compression (slide 1, 1995 presentation) - v2",
+  "d": 16,
+  "ranks": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "fresh_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111
+  ],
+  "base_seed": 20261229,
+  "n_train": 2048,
+  "n_val": 1024,
+  "n_test": 4096,
+  "n_shift": 4096,
+  "noise_levels": [
+    0,
+    0.1
+  ],
+  "noise_applies_to": "train and validation labels (test, shifted test always scored on clean targets)",
+  "eig_magnitude_range": [
+    0.5,
+    1.5
+  ],
+  "sign_rule": "rank 1: positive; rank r>1: ceil(r/2) positive, floor(r/2) negative eigenvalues",
+  "shift_distribution": "iid Uniform(-sqrt(3), sqrt(3)) per feature (unit variance, bounded)",
+  "sq_widths": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "relu_widths": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256
+  ],
+  "neural_training": {
+    "optimizer": "Adam (manual, full-batch, betas 0.9/0.999, eps 1e-8)",
+    "lrs": [
+      0.003,
+      0.01,
+      0.03
+    ],
+    "inits_per_lr": 3,
+    "steps": 3000,
+    "eval_every": 25,
+    "cosine_final_lr_fraction": 0.05,
+    "dtype_train": "float32",
+    "dtype_eval": "float64"
+  },
+  "ridge_alphas": [
+    1e-8,
+    1e-7,
+    0.000001,
+    0.00001,
+    0.0001,
+    0.001,
+    0.01,
+    0.1,
+    1,
+    10,
+    100
+  ],
+  "ridge_alpha_scaling": "penalty = alpha * n_train * ||beta||^2, intercept unpenalized (centered)",
+  "nrmse_targets": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 7,
+  "practical_tie_margin_nrmse": 0.01,
+  "failure_rule": "non-finite predictions or selected validation nRMSE >= 1.0 (no better than predicting the mean)",
+  "workers": 7
+}

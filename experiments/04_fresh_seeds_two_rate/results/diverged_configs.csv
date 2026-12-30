@@ -1,0 +1,4 @@
+scenario,rank,noise,seed,family,cfg,seed_set
+abrupt,8,0.1,202,rls_full,"{""lambda"": 0.95}",eval
+eigdrift,4,0.1,203,rls_full,"{""lambda"": 0.95}",eval
+rotate_slow,2,0.1,207,rls_full,"{""lambda"": 0.95}",eval

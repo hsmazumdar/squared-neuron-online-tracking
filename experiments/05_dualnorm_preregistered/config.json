@@ -1,0 +1,220 @@
+{
+ "experiment": "exp05: PREREGISTERED fresh-seed confirmation of dual-normalised squared NLMS (exp04 'two-rate P=1') plus a stalled-unit re-seeding fix for mixed rotation+sign-change drift",
+ "d": 16,
+ "ranks": [
+  2,
+  4,
+  8
+ ],
+ "noise_levels": [
+  0,
+  0.1
+ ],
+ "scenarios": [
+  "abrupt",
+  "rotate_slow",
+  "rotate_fast",
+  "eigdrift",
+  "mixed"
+ ],
+ "eval_seeds": [
+  300,
+  301,
+  302,
+  303,
+  304,
+  305,
+  306,
+  307,
+  308,
+  309,
+  310,
+  311
+ ],
+ "tuning_seeds": [
+  3000,
+  3001,
+  3002
+ ],
+ "base_seed": 20261230,
+ "burn_in": 2000,
+ "burn_in_holdout": 500,
+ "stream_len": 16000,
+ "switch_every": 4000,
+ "rotation_speed_deg_per_1000": {
+  "rotate_slow": 5,
+  "rotate_fast": 20
+ },
+ "rotation_generator": "random skew-symmetric G (N(0,1) entries, G-G^T), scaled so its largest |eigenvalue| (fastest plane rotation rate) = 1; U_{t+1} = expm(theta G) U_t with theta = speed in rad/sample; rotation starts after burn-in",
+ "eigdrift": {
+  "flip_samples": 8000,
+  "flip_rule": "lambda_1(t) = lambda_1(0) cos(pi min(t,8000)/8000) (positive -> negative)",
+  "other_rule": "lambda_j(t) = lambda_j(0) (1 + 0.5 s_j sin(2 pi t / 16000)), s_j random +-1",
+  "renormalised_each_sample": true
+ },
+ "eig_magnitude_range": [
+  0.5,
+  1.5
+ ],
+ "sign_rule": "ceil(r/2) positive, floor(r/2) negative eigenvalues",
+ "variance_normalisation": "analytic: Var(x^T Q x) = 2||Q||_F^2 = 1 for x ~ N(0,I) at every sample (exp02 normalised empirically on the training set; equivalent in expectation)",
+ "noise_applies_to": "observed labels used for updates/tuning; all reported nRMSE scored against clean targets (clean sd = 1)",
+ "methods": {
+  "static": "burn-in rank-truncated ridge (k=rank), never updated (exp04)",
+  "squared_k1x": "original squared NLMS k=r, joint normaliser (exp03/04 unchanged)",
+  "dual_k1x": "dual-normalised squared NLMS k=r = exp04 'tworate' at P=1: c,v,a step mu_a e/(1+||x||^2+sum p_j^4); W step every sample mu_w e s_j x^T/(1+||x||^2+sum p_j^4+||x||^2 sum s_j^2), s_j=2 a_j p_j (pre-update a)",
+  "dual_k2x": "same with k=2r, warm start = burn-in rank-truncated fit with k=2r",
+  "frozen": "frozen-projection control (W fixed at burn-in fit; c,v,a by coefficient NLMS) (exp04)",
+  "fq_nlms": "full-quadratic NLMS on 153 features, warm start burn-in ridge (exp04)",
+  "rls_trunc": "RLS on 153 full-quadratic features + rank-k eigen-truncation every 10 samples (exp03/04)",
+  "rls_full": "RLS full quadratic (reported, not primary)",
+  "rt_win": "best sliding-window rank-truncated ridge over W x alpha x R (prefix-sum statistics, exp04)",
+  "fix_resid": "PRIMARY FIX: dual_k1x + stalled-unit re-seeding from the streaming residual Oja tracker (cfg.fix)",
+  "fix_random": "SECONDARY FIX (ablation): dual_k1x + stalled-unit re-seeding to a random direction (cfg.fix)"
+ },
+ "grids": {
+  "nlms_mu": [
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5,
+   1.9
+  ],
+  "dual_mu_a": [
+   0.01,
+   0.03,
+   0.1,
+   0.3,
+   0.6
+  ],
+  "dual_mu_w": [
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5,
+   1.9
+  ],
+  "frozen_mu_a": [
+   0.01,
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1
+  ],
+  "fq_mu": [
+   0.01,
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5,
+   1.9
+  ],
+  "rls_lambda": [
+   0.96,
+   0.97,
+   0.98,
+   0.99,
+   0.995,
+   0.998,
+   0.999
+  ],
+  "window_W": [
+   32,
+   64,
+   128,
+   192,
+   250,
+   500
+  ],
+  "window_alpha": [
+   0.0001,
+   0.001
+  ],
+  "window_R": [
+   10,
+   25,
+   50,
+   100,
+   250
+  ],
+  "window_R_rule": "R <= W",
+  "fix_mu_a": [
+   0.03,
+   0.1,
+   0.3
+  ],
+  "fix_mu_w": [
+   0.3,
+   1,
+   1.9
+  ],
+  "fix_tau": [
+   0.05,
+   0.2
+  ],
+  "fix_Ts": [
+   250,
+   1000
+  ],
+  "fix_eta": [
+   0.02,
+   0.1
+  ],
+  "grid_notes": "exp04 selected mu_a=0.1 (lower grid edge) and mu_w=1.5 (upper edge) for the P=1 model in most cells, and window alpha=1e-3 (lower edge): dual-norm grids extended downward in mu_a and upward in mu_w (NLMS stability bound 2); window alpha grid moved to {1e-4,1e-3}; RLS lambda 0.95 (diverged in exp04) replaced by 0.96. ReLU MLP, two-rate P>1 and accumulated variants dropped (settled in exp04)."
+ },
+ "tuning_rule": "per (scenario, rank, noise, method): config with lowest mean prequential MSE against OBSERVED labels over tuning seeds 3000-3002; diverged configs excluded. Evaluation seeds 300-311 are never used for selection.",
+ "burn_in_ridge_alphas": [
+  1e-8,
+  1e-7,
+  0.000001,
+  0.00001,
+  0.0001,
+  0.001,
+  0.01,
+  0.1,
+  1,
+  10,
+  100
+ ],
+ "ridge_alpha_scaling": "penalty = alpha * n * ||beta||^2, intercept unpenalised (centred) - as exp02",
+ "rls_trunc_every": 10,
+ "block": 200,
+ "angle_every": 100,
+ "recovery_window": 100,
+ "recovery_thresholds": [
+  0.1,
+  0.2
+ ],
+ "recovery_rule": "after each switch s, first t >= s+99 whose trailing 100-sample window (entirely post-switch) has clean nRMSE <= threshold; recovery = t-s+1 samples; never -> censored at 4000 (segment length) and counted",
+ "divergence_rule": "any non-finite or |prediction| > 1e6 -> config diverged",
+ "nlms_eps": 1e-8,
+ "eigh_flops_estimate": "9 d^3 (Golub & Van Loan symmetric QR with vectors), split half mults / half adds",
+ "cholesky_flops_estimate": "p^3/3 mults + p^3/3 adds, plus 2 triangular solves p^2 mults + p^2 adds",
+ "bootstrap_resamples": 10000,
+ "bootstrap_seed": 7,
+ "tie_margin_nrmse": 0.01,
+ "workers": 5,
+ "mixed": {
+  "rotation_deg_per_1000": 20,
+  "rule": "subspace rotates exactly as rotate_fast (20 deg/1000 samples, own random generator G) AND eigenvalues follow the eigdrift schedule (lambda_1 flips sign via cos over 8000 samples, others modulated), renormalised to unit clean variance each sample"
+ },
+ "smoke_seeds": [
+  3000,
+  9001
+ ],
+ "angle_curve_every": 400,
+ "fix": {
+  "check_every": 16,
+  "oja_renorm_every": 16,
+  "beta": 0.01,
+  "stall_rule": "every 16 samples: r_j = |a_j| * ||w_j||^2; unit j is 'stalled' at a check if r_j < tau * max_i r_i; its counter adds 16 if stalled, else resets to 0; when the counter reaches Ts the unit is re-seeded and its counter reset",
+  "reseed_resid": "w_j <- u * sqrt(mean_i r_i), a_j <- s * 2 tau, where (u, s) = (u_plus, +1) if g_plus - g_tr >= g_minus + g_tr else (u_minus, -1); u_plus/u_minus are streaming Oja estimates of the top/bottom eigenvector of E[e x x^T] = 2 dQ + tr(dQ) I (dQ = target minus model quadratic part): u_plus += eta e/(1+||x||^2) (u_plus.x) x, u_minus -= eta e/(1+||x||^2) (u_minus.x) x, renormalised every 16 samples; g_plus/g_minus = EMA(beta) of +e (u_plus.x)^2 and -e (u_minus.x)^2; g_tr = EMA(beta) of e ||x||^2/(d+2) (= tr dQ in expectation) removes the identity offset",
+  "reseed_random": "ablation: same stall rule; w_j <- g/||g|| * sqrt(mean_i r_i) with g ~ N(0,I) from a per-stream RNG, a_j <- -sign(a_j) * 2 tau (zero arithmetic for the tracker; random draws not counted as arithmetic)"
+ }
+}

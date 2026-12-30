@@ -1,0 +1,4 @@
+scenario,rank,noise,seed,method,cfg,seed_set
+mixed,2,0.1,306,rls_full,"{""lambda"": 0.96}",eval
+mixed,4,0.1,3000,rls_trunc,"{""lambda"": 0.96}",tuning
+rotate_slow,2,0.1,311,rls_full,"{""lambda"": 0.96}",eval

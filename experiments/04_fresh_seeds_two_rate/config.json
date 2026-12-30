@@ -1,0 +1,222 @@
+{
+ "experiment": "exp04: fresh-seed confirmation of online tracking (exp03) with expanded sliding-window grid, refit-interval tuning, full-quadratic NLMS; two-rate squared-input model, frozen-projection control; mixed rotation+sign-change scenario",
+ "d": 16,
+ "ranks": [
+  2,
+  4,
+  8
+ ],
+ "noise_levels": [
+  0,
+  0.1
+ ],
+ "scenarios": [
+  "abrupt",
+  "rotate_slow",
+  "rotate_fast",
+  "eigdrift",
+  "mixed"
+ ],
+ "eval_seeds": [
+  200,
+  201,
+  202,
+  203,
+  204,
+  205,
+  206,
+  207,
+  208,
+  209,
+  210,
+  211
+ ],
+ "tuning_seeds": [
+  2000,
+  2001,
+  2002
+ ],
+ "base_seed": 20261230,
+ "burn_in": 2000,
+ "burn_in_holdout": 500,
+ "stream_len": 16000,
+ "switch_every": 4000,
+ "rotation_speed_deg_per_1000": {
+  "rotate_slow": 5,
+  "rotate_fast": 20
+ },
+ "rotation_generator": "random skew-symmetric G (N(0,1) entries, G-G^T), scaled so its largest |eigenvalue| (fastest plane rotation rate) = 1; U_{t+1} = expm(theta G) U_t with theta = speed in rad/sample; rotation starts after burn-in",
+ "eigdrift": {
+  "flip_samples": 8000,
+  "flip_rule": "lambda_1(t) = lambda_1(0) cos(pi min(t,8000)/8000) (positive -> negative)",
+  "other_rule": "lambda_j(t) = lambda_j(0) (1 + 0.5 s_j sin(2 pi t / 16000)), s_j random +-1",
+  "renormalised_each_sample": true
+ },
+ "eig_magnitude_range": [
+  0.5,
+  1.5
+ ],
+ "sign_rule": "ceil(r/2) positive, floor(r/2) negative eigenvalues",
+ "variance_normalisation": "analytic: Var(x^T Q x) = 2||Q||_F^2 = 1 for x ~ N(0,I) at every sample (exp02 normalised empirically on the training set; equivalent in expectation)",
+ "noise_applies_to": "observed labels used for updates/tuning; all reported nRMSE scored against clean targets (clean sd = 1)",
+ "methods": {
+  "static": "burn-in rank-truncated ridge (k=rank), never updated",
+  "squared_k1x": "original squared net k=rank, warm start = factorised burn-in rank-truncated fit, joint NLMS on (c,v,a,W) every sample (exp03, unchanged)",
+  "squared_k2x": "same with k=2*rank",
+  "tworate": "TWO-RATE (main variant): coefficients (c,v,a) updated every sample by NLMS with their own normaliser 1+||x||^2+sum_j p_j^4 and step mu_a; projection vectors W updated only on samples t = 0, P, 2P, ... with a SINGLE-SAMPLE NLMS step using that sample's error: dW_j = mu_w e s_j x^T / (1+||x||^2+sum p_j^4+||x||^2 sum s_j^2), s_j = 2 a_j p_j (pre-update a). The other P-1 samples do not contribute to W. P=1 differs from squared_k1x only by separate coefficient/W normalisers and step sizes. Tuned over P x mu_a x mu_w; analysed per P and overall.",
+  "tworate_acc": "two-rate secondary variant: same coefficient path; W gradient accumulated every sample (per-sample normalised as above) and applied as the block MEAN every P samples (W += mu_w * mean_block). Accumulation costs O(kd) per sample, so it saves little arithmetic; included to separate 'fewer W updates' from 'less W information'.",
+  "frozen": "frozen-projection control: W fixed at burn-in factorised fit; only c,v,a adapt per sample (NLMS, coefficient normaliser, step mu_a)",
+  "fq_nlms": "full-quadratic NLMS: theta += mu e phi / (eps + ||phi||^2) on phi = [1, x, upper-tri x_i x_j] (153), warm start = burn-in ridge (same as RLS), no eigendecomposition",
+  "relu": "as exp03",
+  "rt_win": "rank-truncated quadratic ridge (k=rank) on sliding window W of past observed samples, refit every R samples, ridge alpha (exp02/03 recipe); window statistics computed with prefix sums (numerically identical fit); cost model = cheaper of recompute / incremental sufficient statistics (exp03)",
+  "rls_full": "as exp03",
+  "rls_trunc": "as exp03 (truncate every 10 samples)",
+  "tworate_accsum": "two-rate, accumulated W gradient applied as block SUM every P samples (supplementary pass)"
+ },
+ "grids": {
+  "nlms_mu": [
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5,
+   1.9
+  ],
+  "rls_lambda": [
+   0.95,
+   0.97,
+   0.98,
+   0.99,
+   0.995,
+   0.998,
+   0.999,
+   0.9995
+  ],
+  "window_W": [
+   32,
+   64,
+   128,
+   192,
+   250,
+   500
+  ],
+  "window_alpha": [
+   0.001,
+   0.1
+  ],
+  "window_R": [
+   10,
+   25,
+   50,
+   100,
+   250
+  ],
+  "window_R_rule": "R <= W (W=32: R in {10,25}; W=64: {10,25,50}; W=128,192: {10,25,50,100}; W=250,500: all)",
+  "fq_mu": [
+   0.01,
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5,
+   1.9
+  ],
+  "tworate_P": [
+   1,
+   4,
+   16,
+   64,
+   256
+  ],
+  "tworate_mu_a": [
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5
+  ],
+  "tworate_mu_w": [
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5
+  ],
+  "tworate_acc_P": [
+   4,
+   16,
+   64,
+   256
+  ],
+  "frozen_mu_a": [
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5
+  ],
+  "window_alpha_note": "exp03 used {1e-6, 1e-3} (selected about equally); 1e-6 dropped and 1e-1 added because windows W < 152 features are under-determined; trimmed to 2 values for the runtime budget"
+ },
+ "tuning_rule": "per (scenario, rank, noise, method-family): config with lowest mean prequential MSE against OBSERVED labels over the 3 tuning seeds (2000-2002); diverged configs excluded. Derived selections: tworate overall and per P; rt_win overall ('best window') and per R.",
+ "burn_in_ridge_alphas": [
+  1e-8,
+  1e-7,
+  0.000001,
+  0.00001,
+  0.0001,
+  0.001,
+  0.01,
+  0.1,
+  1,
+  10,
+  100
+ ],
+ "ridge_alpha_scaling": "penalty = alpha * n * ||beta||^2, intercept unpenalised (centred) - as exp02",
+ "rls_trunc_every": 10,
+ "block": 50,
+ "angle_every": 100,
+ "recovery_window": 100,
+ "recovery_thresholds": [
+  0.1,
+  0.2
+ ],
+ "recovery_rule": "after each switch s, first t >= s+99 whose trailing 100-sample window (entirely post-switch) has clean nRMSE <= threshold; recovery = t-s+1 samples; never -> censored at 4000 (segment length) and counted",
+ "divergence_rule": "any non-finite or |prediction| > 1e6 -> config diverged",
+ "nlms_eps": 1e-8,
+ "eigh_flops_estimate": "9 d^3 (Golub & Van Loan symmetric QR with vectors), split half mults / half adds",
+ "cholesky_flops_estimate": "p^3/3 mults + p^3/3 adds, plus 2 triangular solves p^2 mults + p^2 adds",
+ "bootstrap_resamples": 10000,
+ "bootstrap_seed": 7,
+ "tie_margin_nrmse": 0.01,
+ "workers": 8,
+ "mixed": {
+  "rotation_deg_per_1000": 20,
+  "rule": "subspace rotates exactly as rotate_fast (20 deg/1000 samples, own random generator G) AND eigenvalues follow the eigdrift schedule (lambda_1 flips sign via cos over 8000 samples, others modulated), renormalised to unit clean variance each sample"
+ },
+ "grids_accsum": {
+  "P": [
+   4,
+   16,
+   64,
+   256
+  ],
+  "mu_a": [
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5
+  ],
+  "mu_w": [
+   0.003,
+   0.01,
+   0.03,
+   0.1,
+   0.3,
+   1
+  ],
+  "note": "supplementary pass added after the main sweep launched (results/raw_accsum, sweep_accsum.log): tworate_acc applies the block MEAN gradient, which lowers the per-sample W learning rate by P and confounds update frequency with step size; tworate_accsum applies the block SUM (W += mu_w * sum of per-sample normalised gradients), same streams, selection on tuning seeds."
+ }
+}

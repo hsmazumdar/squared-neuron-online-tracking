@@ -1,0 +1,25 @@
+[tune] 10 tasks, 0 already done, 10 to run, workers=6
+[tune    14.9s] done 1/10 abrupt rank=2 seed=4000 noise=0.1 (14.9s)
+[tune    15.1s] done 2/10 rotate_slow rank=8 seed=4000 noise=0.1 (15.1s)
+[tune    15.4s] done 3/10 eigdrift rank=8 seed=4000 noise=0.1 (15.4s)
+[tune    15.7s] done 4/10 mixed rank=8 seed=4000 noise=0.1 (15.7s)
+[tune    15.7s] done 5/10 rotate_fast rank=8 seed=4000 noise=0.1 (15.7s)
+[tune    16.2s] done 6/10 abrupt rank=8 seed=4000 noise=0.1 (16.2s)
+[tune    29.3s] done 7/10 rotate_slow rank=2 seed=4000 noise=0.1 (14.4s)
+[tune    30.0s] done 8/10 rotate_fast rank=2 seed=4000 noise=0.1 (14.8s)
+[tune    30.2s] done 9/10 eigdrift rank=2 seed=4000 noise=0.1 (14.8s)
+[tune    30.5s] done 10/10 mixed rank=2 seed=4000 noise=0.1 (14.7s)
+[tune] finished: 10/10 ok, 0 errors, in 30.5s
+[select] 100 selections written (edge selections: 36)
+[eval] 10 tasks, 0 already done, 10 to run, workers=6
+[eval     6.2s] done 1/10 abrupt rank=2 seed=9002 noise=0.1 (6.2s)
+[eval     7.1s] done 2/10 eigdrift rank=8 seed=9002 noise=0.1 (7.1s)
+[eval     7.4s] done 3/10 mixed rank=8 seed=9002 noise=0.1 (7.4s)
+[eval     7.5s] done 4/10 abrupt rank=8 seed=9002 noise=0.1 (7.5s)
+[eval     8.0s] done 5/10 rotate_slow rank=8 seed=9002 noise=0.1 (8.0s)
+[eval     8.4s] done 6/10 rotate_fast rank=8 seed=9002 noise=0.1 (8.3s)
+[eval    13.0s] done 7/10 rotate_slow rank=2 seed=9002 noise=0.1 (6.8s)
+[eval    13.5s] done 8/10 eigdrift rank=2 seed=9002 noise=0.1 (6.1s)
+[eval    14.4s] done 9/10 mixed rank=2 seed=9002 noise=0.1 (7.0s)
+[eval    14.9s] done 10/10 rotate_fast rank=2 seed=9002 noise=0.1 (7.8s)
+[eval] finished: 10/10 ok, 0 errors, in 14.9s

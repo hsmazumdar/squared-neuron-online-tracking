@@ -1,0 +1,26 @@
+20 tasks, 0 already done, 20 to run, workers=8
+[   13.5s] done 1/20 rotate_slow rank=2 seed=2000 noise=0.1 (13.4s)
+[   13.7s] done 2/20 rotate_fast rank=2 seed=2000 noise=0.1 (13.7s)
+[   14.6s] done 3/20 abrupt rank=2 seed=2000 noise=0.1 (14.6s)
+[   16.0s] done 4/20 abrupt rank=8 seed=2000 noise=0.1 (16.0s)
+[   16.6s] done 5/20 rotate_fast rank=8 seed=2000 noise=0.1 (16.5s)
+[   16.7s] done 6/20 eigdrift rank=8 seed=2000 noise=0.1 (16.6s)
+[   17.0s] done 7/20 mixed rank=8 seed=2000 noise=0.1 (16.9s)
+[   17.1s] done 8/20 rotate_slow rank=8 seed=2000 noise=0.1 (17.0s)
+[   26.5s] done 9/20 eigdrift rank=2 seed=2000 noise=0.1 (13.0s)
+[   29.0s] done 10/20 mixed rank=2 seed=2000 noise=0.1 (15.2s)
+[   29.7s] done 11/20 abrupt rank=2 seed=200 noise=0.1 (12.7s)
+[   30.8s] done 12/20 abrupt rank=8 seed=200 noise=0.1 (16.2s)
+[   32.1s] done 13/20 rotate_slow rank=8 seed=200 noise=0.1 (16.1s)
+[   32.5s] done 14/20 eigdrift rank=8 seed=200 noise=0.1 (15.8s)
+[   32.5s] done 15/20 rotate_fast rank=8 seed=200 noise=0.1 (15.9s)
+[   33.7s] done 16/20 mixed rank=8 seed=200 noise=0.1 (16.7s)
+[   39.1s] done 17/20 rotate_slow rank=2 seed=200 noise=0.1 (12.5s)
+[   41.9s] done 18/20 rotate_fast rank=2 seed=200 noise=0.1 (12.9s)
+[   42.0s] done 19/20 eigdrift rank=2 seed=200 noise=0.1 (12.2s)
+[   42.9s] done 20/20 mixed rank=2 seed=200 noise=0.1 (12.1s)
+sweep finished: 20/20 tasks ok, 0 errors, in 42.9s
+
+real	0m43.279s
+user	4m50.069s
+sys	0m2.764s

@@ -1,0 +1,134 @@
+{
+  "arms": [
+    "peaked",
+    "random",
+    "open",
+    "det"
+  ],
+  "order": [
+    "digits",
+    "mnist16",
+    "xor2d",
+    "cancer",
+    "logic663",
+    "symmetry"
+  ],
+  "tasks": {
+    "logic663": {
+      "ep": 200,
+      "eval_every": 5,
+      "note": "AiOiXi golden twin 6-6-3 with skip, lr_passes=2, N=12, repo epoch ordering default_rng(ep)"
+    },
+    "symmetry": {
+      "hid": 24,
+      "ep": 60,
+      "T_curve": 32,
+      "T_final": 128,
+      "note": "repo exp_digital SPECS"
+    },
+    "xor2d": {
+      "hid": 32,
+      "ep": 60,
+      "T_curve": 32,
+      "T_final": 256,
+      "note": "repo exp_digital SPECS"
+    },
+    "digits": {
+      "hid": 128,
+      "ep": 50,
+      "T_curve": 32,
+      "T_final": 128,
+      "note": "repo exp_digital SPECS"
+    },
+    "mnist16": {
+      "hid": 16,
+      "ep": 30,
+      "T_curve": 32,
+      "T_final": 64,
+      "note": "784-16-10 = Papilio C1 calibration-slice shape; repo file mnist_bin_t0.3_tr1200_te400_s2026.npz"
+    },
+    "cancer": {
+      "hid": 48,
+      "ep": 45,
+      "T_curve": 32,
+      "T_final": 128,
+      "note": "repo exp_digital SPECS"
+    }
+  },
+  "smoke": {
+    "tasks": [
+      "logic663",
+      "symmetry",
+      "xor2d",
+      "digits",
+      "mnist16"
+    ],
+    "seeds": [
+      1000,
+      1001
+    ],
+    "override": {
+      "logic663": {
+        "ep": 60
+      },
+      "symmetry": {
+        "ep": 15
+      },
+      "xor2d": {
+        "ep": 15
+      },
+      "digits": {
+        "ep": 6
+      },
+      "mnist16": {
+        "ep": 6
+      }
+    }
+  },
+  "full": {
+    "tasks": [
+      "logic663",
+      "symmetry",
+      "xor2d",
+      "digits",
+      "mnist16",
+      "cancer"
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "criteria": {
+    "logic663": 0.95,
+    "symmetry": 0.9,
+    "xor2d": 0.85,
+    "digits": 0.85,
+    "mnist16": 0.7,
+    "cancer": 0.9
+  },
+  "bootstrap": {
+    "resamples": 10000,
+    "ci": 0.95,
+    "seed": 12345
+  },
+  "equivalence_margin_pp": 2
+}

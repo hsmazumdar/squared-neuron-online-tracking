@@ -1,0 +1,7 @@
+sample 0: yhat=ffffc808 (exp ffffc808) cycles=4190 OK
+sample 1: yhat=ffffb3a9 (exp ffffb3a9) cycles=4190 OK
+sample 2: yhat=0000085b (exp 0000085b) cycles=4190 OK
+sample 3: yhat=0000027f (exp 0000027f) cycles=4190 OK
+loop x3: total cycles=12570 OK
+TOP_RESULT samples=4 state_regs_read=153 errors=0 PASS
+/workspace/papilio_squared_nlms/tb/tb_top.v:53: $finish called at 4811885000 (1ps)

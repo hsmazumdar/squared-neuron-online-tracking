@@ -1,0 +1,193 @@
+scenario,rank,noise,method,cfg,cfg_index,n_configs,tuning_obs_mse,n_configs_diverged_on_tuning,selected_at_grid_edge
+abrupt,2,0,static,{},0,1,1.544564442936058,0,False
+abrupt,2,0,squared_k1x,"{""mu"": 0.6}",6,9,0.044351204259379384,0,False
+abrupt,2,0,squared_k2x,"{""mu"": 1}",7,9,0.042345458654194146,0,False
+abrupt,2,0,relu,"{""mu"": 0.6}",6,8,0.5476787517128548,0,False
+abrupt,2,0,rt_win_R100,"{""W"": 250, ""alpha"": 0.001}",9,10,0.06168543896299991,0,True
+abrupt,2,0,rt_win_R1000,"{""W"": 250, ""alpha"": 0.001}",9,10,0.42319083425007586,0,True
+abrupt,2,0,rls_trunc,"{""lambda"": 0.98}",0,10,0.037327025854085344,0,False
+abrupt,2,0,rls_full,"{""lambda"": 0.98}",0,10,0.05139331445009626,0,False
+abrupt,2,0.1,static,{},0,1,1.5556434437991622,0,False
+abrupt,2,0.1,squared_k1x,"{""mu"": 0.6}",6,9,0.06488727256714741,0,False
+abrupt,2,0.1,squared_k2x,"{""mu"": 0.6}",6,9,0.057255426577444535,0,False
+abrupt,2,0.1,relu,"{""mu"": 0.6}",6,8,0.5884892549988898,0,False
+abrupt,2,0.1,rt_win_R100,"{""W"": 250, ""alpha"": 0.001}",9,10,0.07713952624344508,0,True
+abrupt,2,0.1,rt_win_R1000,"{""W"": 1000, ""alpha"": 0.001}",3,10,0.4337650776856894,0,False
+abrupt,2,0.1,rls_trunc,"{""lambda"": 0.98}",0,10,0.056010358419165227,0,False
+abrupt,2,0.1,rls_full,"{""lambda"": 0.99}",1,10,0.07266120174797318,0,False
+abrupt,4,0,static,{},0,1,1.444320286238951,0,False
+abrupt,4,0,squared_k1x,"{""mu"": 0.6}",6,9,0.06141008679993397,0,False
+abrupt,4,0,squared_k2x,"{""mu"": 0.6}",6,9,0.06140742584322264,0,False
+abrupt,4,0,relu,"{""mu"": 0.3}",5,8,0.6582991029198506,0,False
+abrupt,4,0,rt_win_R100,"{""W"": 250, ""alpha"": 0.001}",9,10,0.06520464586271318,0,True
+abrupt,4,0,rt_win_R1000,"{""W"": 250, ""alpha"": 0.001}",9,10,0.39833989380341894,0,True
+abrupt,4,0,rls_trunc,"{""lambda"": 0.98}",0,10,0.04292185174971688,0,False
+abrupt,4,0,rls_full,"{""lambda"": 0.98}",0,10,0.04613539859282621,0,False
+abrupt,4,0.1,static,{},0,1,1.4508798357449528,0,False
+abrupt,4,0.1,squared_k1x,"{""mu"": 0.6}",6,9,0.07966732950666092,0,False
+abrupt,4,0.1,squared_k2x,"{""mu"": 0.6}",6,9,0.07177629515484635,0,False
+abrupt,4,0.1,relu,"{""mu"": 0.6}",6,8,0.7271889284694906,0,False
+abrupt,4,0.1,rt_win_R100,"{""W"": 250, ""alpha"": 0.001}",9,10,0.08397341435530445,0,True
+abrupt,4,0.1,rt_win_R1000,"{""W"": 1000, ""alpha"": 0.001}",3,10,0.4094565405704064,0,False
+abrupt,4,0.1,rls_trunc,"{""lambda"": 0.99}",1,10,0.06120254251019629,0,False
+abrupt,4,0.1,rls_full,"{""lambda"": 0.99}",1,10,0.0677761890237386,0,False
+abrupt,8,0,static,{},0,1,1.4765703977082802,0,False
+abrupt,8,0,squared_k1x,"{""mu"": 1}",7,9,0.08565480873774522,0,False
+abrupt,8,0,squared_k2x,"{""mu"": 1}",7,9,0.08289236836341313,0,False
+abrupt,8,0,relu,"{""mu"": 0.3}",5,8,0.6614405819158056,0,False
+abrupt,8,0,rt_win_R100,"{""W"": 250, ""alpha"": 0.001}",9,10,0.07804609795395864,0,True
+abrupt,8,0,rt_win_R1000,"{""W"": 250, ""alpha"": 0.001}",9,10,0.37899762302652773,0,True
+abrupt,8,0,rls_trunc,"{""lambda"": 0.99}",1,10,0.051448321195599576,0,False
+abrupt,8,0,rls_full,"{""lambda"": 0.99}",1,10,0.05111831248061452,0,False
+abrupt,8,0.1,static,{},0,1,1.4827422543108517,0,False
+abrupt,8,0.1,squared_k1x,"{""mu"": 0.6}",6,9,0.10682649214153013,0,False
+abrupt,8,0.1,squared_k2x,"{""mu"": 1}",7,9,0.09321732910502678,0,False
+abrupt,8,0.1,relu,"{""mu"": 0.3}",5,8,0.6575675383815558,0,False
+abrupt,8,0.1,rt_win_R100,"{""W"": 250, ""alpha"": 0.001}",9,10,0.10252064681824838,0,True
+abrupt,8,0.1,rt_win_R1000,"{""W"": 1000, ""alpha"": 0.001}",3,10,0.39097517603037146,0,False
+abrupt,8,0.1,rls_trunc,"{""lambda"": 0.99}",1,10,0.06864832656495035,0,False
+abrupt,8,0.1,rls_full,"{""lambda"": 0.99}",1,10,0.07026765994182413,0,False
+rotate_slow,2,0,static,{},0,1,0.4613999783753159,0,False
+rotate_slow,2,0,squared_k1x,"{""mu"": 1.5}",8,9,2.694926264245973e-05,0,True
+rotate_slow,2,0,squared_k2x,"{""mu"": 1.5}",8,9,2.6949262259073144e-05,0,True
+rotate_slow,2,0,relu,"{""mu"": 0.3}",5,8,0.17626893549571704,0,False
+rotate_slow,2,0,rt_win_R100,"{""W"": 250, ""alpha"": 1e-06}",8,10,0.00022396149451572856,0,True
+rotate_slow,2,0,rt_win_R1000,"{""W"": 250, ""alpha"": 0.001}",9,10,0.003146612278247139,0,True
+rotate_slow,2,0,rls_trunc,"{""lambda"": 0.97}",9,10,8.241612016831516e-05,0,False
+rotate_slow,2,0,rls_full,"{""lambda"": 0.97}",9,10,0.00012187603176201542,0,False
+rotate_slow,2,0.1,static,{},0,1,0.4726353988829026,0,False
+rotate_slow,2,0.1,squared_k1x,"{""mu"": 0.1}",4,9,0.01276222999225994,0,False
+rotate_slow,2,0.1,squared_k2x,"{""mu"": 0.1}",4,9,0.01287114837604884,0,False
+rotate_slow,2,0.1,relu,"{""mu"": 0.3}",5,8,0.16708630592236623,0,False
+rotate_slow,2,0.1,rt_win_R100,"{""W"": 500, ""alpha"": 0.001}",1,10,0.012090666588814846,0,False
+rotate_slow,2,0.1,rt_win_R1000,"{""W"": 500, ""alpha"": 0.001}",1,10,0.015823594290750462,0,False
+rotate_slow,2,0.1,rls_trunc,"{""lambda"": 0.995}",2,10,0.011947010343003533,0,False
+rotate_slow,2,0.1,rls_full,"{""lambda"": 0.998}",3,10,0.013863486359935819,0,False
+rotate_slow,4,0,static,{},0,1,0.3635459863125741,0,False
+rotate_slow,4,0,squared_k1x,"{""mu"": 1.5}",8,9,5.3340818646785467e-05,0,True
+rotate_slow,4,0,squared_k2x,"{""mu"": 1.5}",8,9,5.334081875342445e-05,0,True
+rotate_slow,4,0,relu,"{""mu"": 0.3}",5,8,0.17202837730009932,0,False
+rotate_slow,4,0,rt_win_R100,"{""W"": 250, ""alpha"": 1e-06}",8,10,0.0001774335081187934,0,True
+rotate_slow,4,0,rt_win_R1000,"{""W"": 250, ""alpha"": 1e-06}",8,10,0.002293222566117609,0,True
+rotate_slow,4,0,rls_trunc,"{""lambda"": 0.97}",9,10,6.908860294642849e-05,0,False
+rotate_slow,4,0,rls_full,"{""lambda"": 0.97}",9,10,9.022241727972094e-05,0,False
+rotate_slow,4,0.1,static,{},0,1,0.3750810088753604,0,False
+rotate_slow,4,0.1,squared_k1x,"{""mu"": 0.3}",5,9,0.013542306747400083,0,False
+rotate_slow,4,0.1,squared_k2x,"{""mu"": 0.3}",5,9,0.013600698462361387,0,False
+rotate_slow,4,0.1,relu,"{""mu"": 0.3}",5,8,0.1636028306000115,0,False
+rotate_slow,4,0.1,rt_win_R100,"{""W"": 1000, ""alpha"": 0.001}",3,10,0.01239586243937187,0,False
+rotate_slow,4,0.1,rt_win_R1000,"{""W"": 500, ""alpha"": 0.001}",1,10,0.015307028817131016,0,False
+rotate_slow,4,0.1,rls_trunc,"{""lambda"": 0.998}",3,10,0.012372375570706756,0,False
+rotate_slow,4,0.1,rls_full,"{""lambda"": 0.998}",3,10,0.01326476498430058,0,False
+rotate_slow,8,0,static,{},0,1,0.3960639401501794,0,False
+rotate_slow,8,0,squared_k1x,"{""mu"": 1.5}",8,9,0.00014458916342875914,0,True
+rotate_slow,8,0,squared_k2x,"{""mu"": 1.5}",8,9,0.00014458916490920102,0,True
+rotate_slow,8,0,relu,"{""mu"": 0.3}",5,8,0.21027826478078893,0,False
+rotate_slow,8,0,rt_win_R100,"{""W"": 250, ""alpha"": 1e-06}",8,10,0.00021595104999941328,0,True
+rotate_slow,8,0,rt_win_R1000,"{""W"": 250, ""alpha"": 1e-06}",8,10,0.002593657833681537,0,True
+rotate_slow,8,0,rls_trunc,"{""lambda"": 0.97}",9,10,9.346987880882822e-05,0,False
+rotate_slow,8,0,rls_full,"{""lambda"": 0.97}",9,10,0.00010195764825496898,0,False
+rotate_slow,8,0.1,static,{},0,1,0.4068907926482759,0,False
+rotate_slow,8,0.1,squared_k1x,"{""mu"": 0.3}",5,9,0.014227073968958382,0,False
+rotate_slow,8,0.1,squared_k2x,"{""mu"": 0.3}",5,9,0.014327070499422993,0,False
+rotate_slow,8,0.1,relu,"{""mu"": 0.3}",5,8,0.23201438111847697,0,False
+rotate_slow,8,0.1,rt_win_R100,"{""W"": 1000, ""alpha"": 0.001}",3,10,0.013373773740191927,0,False
+rotate_slow,8,0.1,rt_win_R1000,"{""W"": 1000, ""alpha"": 0.001}",3,10,0.01752449914194924,0,False
+rotate_slow,8,0.1,rls_trunc,"{""lambda"": 0.998}",3,10,0.013199574101933748,0,False
+rotate_slow,8,0.1,rls_full,"{""lambda"": 0.998}",3,10,0.0135728319467836,1,False
+rotate_fast,2,0,static,{},0,1,1.465165245606678,0,False
+rotate_fast,2,0,squared_k1x,"{""mu"": 1.5}",8,9,0.0002883166788368829,0,True
+rotate_fast,2,0,squared_k2x,"{""mu"": 1.5}",8,9,0.00028831667913816156,0,True
+rotate_fast,2,0,relu,"{""mu"": 0.6}",6,8,0.22924787944017527,0,False
+rotate_fast,2,0,rt_win_R100,"{""W"": 250, ""alpha"": 1e-06}",8,10,0.0024374760098091757,0,True
+rotate_fast,2,0,rt_win_R1000,"{""W"": 250, ""alpha"": 0.001}",9,10,0.032503001943246165,0,True
+rotate_fast,2,0,rls_trunc,"{""lambda"": 0.97}",9,10,0.0008711887866051781,0,False
+rotate_fast,2,0,rls_full,"{""lambda"": 0.97}",9,10,0.001281952111175007,0,False
+rotate_fast,2,0.1,static,{},0,1,1.4741545088242674,0,False
+rotate_fast,2,0.1,squared_k1x,"{""mu"": 0.3}",5,9,0.015727164654180323,0,False
+rotate_fast,2,0.1,squared_k2x,"{""mu"": 0.3}",5,9,0.01578375013335946,0,False
+rotate_fast,2,0.1,relu,"{""mu"": 0.6}",6,8,0.2511167590714944,0,False
+rotate_fast,2,0.1,rt_win_R100,"{""W"": 250, ""alpha"": 0.001}",9,10,0.017614984956933,0,True
+rotate_fast,2,0.1,rt_win_R1000,"{""W"": 250, ""alpha"": 0.001}",9,10,0.04775536466861641,0,True
+rotate_fast,2,0.1,rls_trunc,"{""lambda"": 0.99}",1,10,0.015378760726417235,0,False
+rotate_fast,2,0.1,rls_full,"{""lambda"": 0.995}",2,10,0.019996001007676224,0,False
+rotate_fast,4,0,static,{},0,1,1.5213077571695472,0,False
+rotate_fast,4,0,squared_k1x,"{""mu"": 1.5}",8,9,0.0009110412608282006,0,True
+rotate_fast,4,0,squared_k2x,"{""mu"": 1.5}",8,9,0.0009110412600520101,0,True
+rotate_fast,4,0,relu,"{""mu"": 0.6}",6,8,0.24551338612148352,0,False
+rotate_fast,4,0,rt_win_R100,"{""W"": 250, ""alpha"": 0.001}",9,10,0.0037805619380377312,0,True
+rotate_fast,4,0,rt_win_R1000,"{""W"": 250, ""alpha"": 0.001}",9,10,0.04840684179787074,0,True
+rotate_fast,4,0,rls_trunc,"{""lambda"": 0.97}",9,10,0.0015009492203810503,0,False
+rotate_fast,4,0,rls_full,"{""lambda"": 0.97}",9,10,0.0019349301516612867,0,False
+rotate_fast,4,0.1,static,{},0,1,1.5323253877452445,0,False
+rotate_fast,4,0.1,squared_k1x,"{""mu"": 0.6}",6,9,0.019794810149196585,0,False
+rotate_fast,4,0.1,squared_k2x,"{""mu"": 0.6}",6,9,0.01983308470842432,0,False
+rotate_fast,4,0.1,relu,"{""mu"": 0.6}",6,8,0.260015170066549,0,False
+rotate_fast,4,0.1,rt_win_R100,"{""W"": 500, ""alpha"": 0.001}",1,10,0.022213322464620183,0,False
+rotate_fast,4,0.1,rt_win_R1000,"{""W"": 250, ""alpha"": 0.001}",9,10,0.06702064164366814,0,True
+rotate_fast,4,0.1,rls_trunc,"{""lambda"": 0.99}",1,10,0.018276267359952726,0,False
+rotate_fast,4,0.1,rls_full,"{""lambda"": 0.995}",2,10,0.02278591011418981,0,False
+rotate_fast,8,0,static,{},0,1,1.593424033770026,0,False
+rotate_fast,8,0,squared_k1x,"{""mu"": 1.5}",8,9,0.0020636003342960237,0,True
+rotate_fast,8,0,squared_k2x,"{""mu"": 1.5}",8,9,0.002063600337794174,0,True
+rotate_fast,8,0,relu,"{""mu"": 0.6}",6,8,0.37390616446199926,0,False
+rotate_fast,8,0,rt_win_R100,"{""W"": 250, ""alpha"": 1e-06}",8,10,0.0032317547076484757,0,True
+rotate_fast,8,0,rt_win_R1000,"{""W"": 250, ""alpha"": 0.001}",9,10,0.03903848691699192,0,True
+rotate_fast,8,0,rls_trunc,"{""lambda"": 0.97}",9,10,0.0014046284903612076,0,False
+rotate_fast,8,0,rls_full,"{""lambda"": 0.97}",9,10,0.0015364443368473379,0,False
+rotate_fast,8,0.1,static,{},0,1,1.593362795749501,0,False
+rotate_fast,8,0.1,squared_k1x,"{""mu"": 0.6}",6,9,0.021648622573159415,0,False
+rotate_fast,8,0.1,squared_k2x,"{""mu"": 0.6}",6,9,0.02168671964261531,0,False
+rotate_fast,8,0.1,relu,"{""mu"": 0.6}",6,8,0.4243846792793311,0,False
+rotate_fast,8,0.1,rt_win_R100,"{""W"": 500, ""alpha"": 0.001}",1,10,0.021635796122298365,0,False
+rotate_fast,8,0.1,rt_win_R1000,"{""W"": 250, ""alpha"": 0.001}",9,10,0.06338874038584419,0,True
+rotate_fast,8,0.1,rls_trunc,"{""lambda"": 0.995}",2,10,0.019804138187525126,0,False
+rotate_fast,8,0.1,rls_full,"{""lambda"": 0.995}",2,10,0.020937614916973955,0,False
+eigdrift,2,0,static,{},0,1,1.8605416274132036,0,False
+eigdrift,2,0,squared_k1x,"{""mu"": 1.5}",8,9,0.145489980174973,0,True
+eigdrift,2,0,squared_k2x,"{""mu"": 1}",7,9,0.007819658335341978,0,False
+eigdrift,2,0,relu,"{""mu"": 0.3}",5,8,0.16041191598388577,0,False
+eigdrift,2,0,rt_win_R100,"{""W"": 250, ""alpha"": 1e-06}",8,10,0.0018569913321478495,0,True
+eigdrift,2,0,rt_win_R1000,"{""W"": 250, ""alpha"": 0.001}",9,10,0.025186138206193157,0,True
+eigdrift,2,0,rls_trunc,"{""lambda"": 0.97}",9,10,0.000718875496636437,0,False
+eigdrift,2,0,rls_full,"{""lambda"": 0.97}",9,10,0.0010121808496916112,0,False
+eigdrift,2,0.1,static,{},0,1,1.8713365978082634,0,False
+eigdrift,2,0.1,squared_k1x,"{""mu"": 1}",7,9,0.1986832275142928,0,False
+eigdrift,2,0.1,squared_k2x,"{""mu"": 0.3}",5,9,0.0184279194315161,0,False
+eigdrift,2,0.1,relu,"{""mu"": 0.3}",5,8,0.13561169254808092,0,False
+eigdrift,2,0.1,rt_win_R100,"{""W"": 500, ""alpha"": 0.001}",1,10,0.016683956032122922,0,False
+eigdrift,2,0.1,rt_win_R1000,"{""W"": 250, ""alpha"": 0.001}",9,10,0.03905271079533141,0,True
+eigdrift,2,0.1,rls_trunc,"{""lambda"": 0.99}",1,10,0.014884864606893226,0,False
+eigdrift,2,0.1,rls_full,"{""lambda"": 0.995}",2,10,0.018655904389390823,0,False
+eigdrift,4,0,static,{},0,1,0.5363957045084593,0,False
+eigdrift,4,0,squared_k1x,"{""mu"": 0.1}",4,9,0.10027369369516752,0,False
+eigdrift,4,0,squared_k2x,"{""mu"": 1}",7,9,0.007161672026759836,0,False
+eigdrift,4,0,relu,"{""mu"": 0.3}",5,8,0.16550641841220246,0,False
+eigdrift,4,0,rt_win_R100,"{""W"": 250, ""alpha"": 1e-06}",8,10,0.0006016966080367272,0,True
+eigdrift,4,0,rt_win_R1000,"{""W"": 250, ""alpha"": 1e-06}",8,10,0.007727862774423791,0,True
+eigdrift,4,0,rls_trunc,"{""lambda"": 0.97}",9,10,0.0002484617203277614,0,False
+eigdrift,4,0,rls_full,"{""lambda"": 0.97}",9,10,0.00031036383293923025,0,False
+eigdrift,4,0.1,static,{},0,1,0.5448272407907124,0,False
+eigdrift,4,0.1,squared_k1x,"{""mu"": 0.1}",4,9,0.11095083324152841,0,False
+eigdrift,4,0.1,squared_k2x,"{""mu"": 0.3}",5,9,0.019663544906852674,0,False
+eigdrift,4,0.1,relu,"{""mu"": 0.3}",5,8,0.18123635460675433,0,False
+eigdrift,4,0.1,rt_win_R100,"{""W"": 500, ""alpha"": 0.001}",1,10,0.014156009742605054,0,False
+eigdrift,4,0.1,rt_win_R1000,"{""W"": 500, ""alpha"": 0.001}",1,10,0.022963752055765063,0,False
+eigdrift,4,0.1,rls_trunc,"{""lambda"": 0.995}",2,10,0.013610757140467793,0,False
+eigdrift,4,0.1,rls_full,"{""lambda"": 0.995}",2,10,0.01603088511647903,0,False
+eigdrift,8,0,static,{},0,1,0.57262069324222,0,False
+eigdrift,8,0,squared_k1x,"{""mu"": 0.3}",5,9,0.07876621805759848,0,False
+eigdrift,8,0,squared_k2x,"{""mu"": 1}",7,9,0.013514589086767084,0,False
+eigdrift,8,0,relu,"{""mu"": 0.3}",5,8,0.3391134475812627,0,False
+eigdrift,8,0,rt_win_R100,"{""W"": 250, ""alpha"": 1e-06}",8,10,0.0013001058556871613,0,True
+eigdrift,8,0,rt_win_R1000,"{""W"": 250, ""alpha"": 0.001}",9,10,0.015569862906431964,0,True
+eigdrift,8,0,rls_trunc,"{""lambda"": 0.97}",9,10,0.0005911829220899066,0,False
+eigdrift,8,0,rls_full,"{""lambda"": 0.97}",9,10,0.0006336456874440528,0,False
+eigdrift,8,0.1,static,{},0,1,0.5824733532616759,0,False
+eigdrift,8,0.1,squared_k1x,"{""mu"": 0.3}",5,9,0.09054368751907511,0,False
+eigdrift,8,0.1,squared_k2x,"{""mu"": 0.6}",6,9,0.02189203758515779,0,False
+eigdrift,8,0.1,relu,"{""mu"": 0.3}",5,8,0.3159545649976537,0,False
+eigdrift,8,0.1,rt_win_R100,"{""W"": 500, ""alpha"": 0.001}",1,10,0.01711642505871134,0,False
+eigdrift,8,0.1,rt_win_R1000,"{""W"": 500, ""alpha"": 0.001}",1,10,0.0345765630237074,0,False
+eigdrift,8,0.1,rls_trunc,"{""lambda"": 0.995}",2,10,0.016242790074961582,0,False
+eigdrift,8,0.1,rls_full,"{""lambda"": 0.995}",2,10,0.01722831310563749,0,False

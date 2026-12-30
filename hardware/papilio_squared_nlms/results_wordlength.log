@@ -1,0 +1,5 @@
+done rotate_fast 200
+done rotate_fast 201
+done eigdrift 201
+done eigdrift 200
+wrote /workspace/papilio_squared_nlms/model/../results/wordlength_per_seed.csv

@@ -1,0 +1,3 @@
+sq {'n_instr': 253, 'cycles_model': 1014, 'n_state': 51, 'nrmse_vectors': 0.13757727905937284, 'nsat': 0}
+dual {'n_instr': 262, 'cycles_model': 1053, 'n_state': 51, 'nrmse_vectors': 0.05458052804323243, 'nsat': 0}
+fq {'n_instr': 1047, 'cycles_model': 4190, 'n_state': 153, 'nrmse_vectors': 0.07968217233182438, 'nsat': 0}

@@ -1,0 +1,159 @@
+
+7. Printing statistics.
+
+=== $paramod$0d2c56244aa9d97a66459d62c97656b278e437ec\sqnlms_core ===
+
+   Number of wires:                912
+   Number of wire bits:           5351
+   Number of public wires:          51
+   Number of public wire bits:     960
+   Number of ports:                 10
+   Number of port bits:             95
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1849
+     CARRY4                         79
+     DSP48A1                         7
+     FDCE                          253
+     FDPE                            1
+     INV                           336
+     LUT1                           15
+     LUT2                          265
+     LUT3                          385
+     LUT4                          115
+     LUT5                          109
+     LUT6                          219
+     MUXF7                          45
+     MUXF8                          14
+     RAMB16BWER                      6
+
+=== $paramod$189795cf3463fcbdab7da9810745500056fdcb1a\papilio_sqnlms_top ===
+
+   Number of wires:                501
+   Number of wire bits:           1646
+   Number of public wires:          44
+   Number of public wire bits:     504
+   Number of ports:                  4
+   Number of port bits:              4
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1024
+     $paramod$0d2c56244aa9d97a66459d62c97656b278e437ec\sqnlms_core      1
+     $paramod\uart_rx\CLKS_PER_BIT=s32'00000000000000000000000100010110      1
+     $paramod\uart_tx\CLKS_PER_BIT=s32'00000000000000000000000100010110      1
+     CARRY4                         32
+     FDCE                          294
+     FDPE                            1
+     FDRE                           33
+     INV                           340
+     LUT2                          112
+     LUT3                           72
+     LUT4                           19
+     LUT5                           27
+     LUT6                           60
+     MUXF7                          21
+     MUXF8                          10
+
+=== $paramod\uart_rx\CLKS_PER_BIT=s32'00000000000000000000000100010110 ===
+
+   Number of wires:                 76
+   Number of wire bits:            196
+   Number of public wires:          10
+   Number of public wire bits:      36
+   Number of ports:                  5
+   Number of port bits:             12
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                119
+     CARRY4                          6
+     FDCE                           30
+     FDPE                            2
+     INV                            36
+     LUT2                           18
+     LUT3                           10
+     LUT4                            2
+     LUT5                            1
+     LUT6                           12
+     MUXF7                           2
+
+=== $paramod\uart_tx\CLKS_PER_BIT=s32'00000000000000000000000100010110 ===
+
+   Number of wires:                 73
+   Number of wire bits:            195
+   Number of public wires:          10
+   Number of public wire bits:      44
+   Number of ports:                  6
+   Number of port bits:             13
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                115
+     CARRY4                          5
+     FDCE                           31
+     FDPE                            2
+     INV                            35
+     LUT2                            4
+     LUT3                            2
+     LUT4                           19
+     LUT5                            5
+     LUT6                            4
+     MUXF7                           6
+     MUXF8                           2
+
+=== papilio_fq_top ===
+
+   Number of wires:                  9
+   Number of wire bits:              9
+   Number of public wires:           4
+   Number of public wire bits:       4
+   Number of ports:                  4
+   Number of port bits:              4
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  6
+     $paramod$189795cf3463fcbdab7da9810745500056fdcb1a\papilio_sqnlms_top      1
+     BUFG                            1
+     IBUF                            2
+     OBUF                            2
+
+=== design hierarchy ===
+
+   papilio_fq_top                    1
+     $paramod$189795cf3463fcbdab7da9810745500056fdcb1a\papilio_sqnlms_top      1
+       $paramod$0d2c56244aa9d97a66459d62c97656b278e437ec\sqnlms_core      1
+       $paramod\uart_rx\CLKS_PER_BIT=s32'00000000000000000000000100010110      1
+       $paramod\uart_tx\CLKS_PER_BIT=s32'00000000000000000000000100010110      1
+
+   Number of wires:               1571
+   Number of wire bits:           7397
+   Number of public wires:         119
+   Number of public wire bits:    1548
+   Number of ports:                 29
+   Number of port bits:            128
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               3109
+     BUFG                            1
+     CARRY4                        122
+     DSP48A1                         7
+     FDCE                          608
+     FDPE                            6
+     FDRE                           33
+     IBUF                            2
+     INV                           747
+     LUT1                           15
+     LUT2                          399
+     LUT3                          469
+     LUT4                          155
+     LUT5                          142
+     LUT6                          295
+     MUXF7                          74
+     MUXF8                          26
+     OBUF                            2
+     RAMB16BWER                      6
+

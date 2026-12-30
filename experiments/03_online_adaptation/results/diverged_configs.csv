@@ -1,0 +1,7 @@
+scenario,rank,noise,seed,method,cfg,selected
+abrupt,2,0.1,8,rls_trunc,"{""lambda"": 0.95}",False
+abrupt,2,0.1,8,rls_full,"{""lambda"": 0.95}",False
+eigdrift,8,0,11,rls_full,"{""lambda"": 0.95}",False
+eigdrift,8,0.1,11,rls_full,"{""lambda"": 0.95}",False
+rotate_fast,2,0.1,2,rls_full,"{""lambda"": 0.95}",False
+rotate_slow,8,0.1,1001,rls_full,"{""lambda"": 0.95}",tuning-seed

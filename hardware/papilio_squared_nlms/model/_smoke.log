@@ -1,0 +1,6 @@
+sq 32 instr 253 cycle_model 1012 mismatches 0 nsat 0 0 yhat_last -0.07445132732391357 -0.018675651746699794
+sq 18 instr 253 cycle_model 1012 mismatches 0 nsat 0 0 yhat_last -0.0849609375 -0.018675651746699794
+dual 32 instr 262 cycle_model 1050 mismatches 0 nsat 0 0 yhat_last -0.06126207113265991 -0.018675651746699794
+dual 18 instr 262 cycle_model 1050 mismatches 0 nsat 0 0 yhat_last -0.05859375 -0.018675651746699794
+fq 32 instr 1047 cycle_model 4188 mismatches 0 nsat 0 0 yhat_last -0.004524886608123779 -0.018675651746699794
+fq 18 instr 1047 cycle_model 4188 mismatches 0 nsat 0 0 yhat_last -0.0009765625 -0.018675651746699794

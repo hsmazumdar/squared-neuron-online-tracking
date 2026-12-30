@@ -1,0 +1,82 @@
+{
+ "ext_tasks_merged": 336,
+ "tasks_loaded": 336,
+ "tasks_expected": 336,
+ "per_seed_rows": 2304,
+ "selected_diverged": 0,
+ "diverged_configs_any": 6,
+ "total_task_seconds_main": 6786.547082424164,
+ "verdict_counts_squared_k1x": {
+  "rt_win_R100": {
+   "squared better (within/overlapping margin)": 3,
+   "inconclusive": 4,
+   "equivalent within margin": 7,
+   "squared worse (within/overlapping margin)": 1,
+   "squared better (beyond margin)": 3,
+   "squared worse (beyond margin)": 6
+  },
+  "rt_win_R1000": {
+   "squared better (beyond margin)": 18,
+   "squared worse (beyond margin)": 6
+  },
+  "rls_trunc": {
+   "squared worse (beyond margin)": 12,
+   "equivalent within margin": 6,
+   "squared worse (within/overlapping margin)": 5,
+   "squared better (beyond margin)": 1
+  },
+  "rls_full": {
+   "inconclusive": 2,
+   "squared worse (beyond margin)": 10,
+   "equivalent within margin": 7,
+   "squared better (within/overlapping margin)": 3,
+   "squared better (beyond margin)": 2
+  },
+  "relu": {
+   "squared better (beyond margin)": 22,
+   "inconclusive": 2
+  },
+  "static": {
+   "squared better (beyond margin)": 24
+  }
+ },
+ "verdict_counts_squared_k2x": {
+  "rt_win_R100": {
+   "squared better (beyond margin)": 7,
+   "squared better (within/overlapping margin)": 2,
+   "inconclusive": 1,
+   "equivalent within margin": 7,
+   "squared worse (beyond margin)": 7
+  },
+  "rt_win_R1000": {
+   "squared better (beyond margin)": 21,
+   "inconclusive": 2,
+   "squared worse (within/overlapping margin)": 1
+  },
+  "rls_trunc": {
+   "squared worse (beyond margin)": 12,
+   "inconclusive": 1,
+   "equivalent within margin": 6,
+   "squared worse (within/overlapping margin)": 4,
+   "squared better (beyond margin)": 1
+  },
+  "rls_full": {
+   "inconclusive": 2,
+   "squared better (beyond margin)": 3,
+   "squared worse (beyond margin)": 9,
+   "equivalent within margin": 8,
+   "squared better (within/overlapping margin)": 2
+  },
+  "relu": {
+   "squared better (beyond margin)": 24
+  },
+  "static": {
+   "squared better (beyond margin)": 24
+  },
+  "squared_k1x": {
+   "inconclusive": 1,
+   "squared better (beyond margin)": 9,
+   "equivalent within margin": 14
+  }
+ }
+}
