@@ -1,0 +1,4 @@
+shared(mu,mu) vs sq max abs diff: 3.75877107217093e-12
+dual vs exp05 run_dual max abs diff: 1.5720758028692217e-13
+mean Ga/G [0.28378941 0.32841976 0.54161806 0.52776399 0.26377929]
+full eigdrift r8 task s 13.899781227111816

@@ -2,8 +2,10 @@
 
 Reproducibility artifact for the manuscript *"Resource-Efficient Online Tracking of Drifting Low-Rank Quadratic Interactions with Dual-Normalised Squared-Input Neurons"* by Himanshu S. Mazumdar (R&D Centre, Dharmsinh Desai University, Nadiad, Gujarat, India; ORCID 0000-0001-7561-8348).
 
-The work revisits the author's 1995 squared-input neuron ([Mazumdar, *Microprocessors and Microsystems* 19(4):231–234, 1995](https://doi.org/10.1016/0141-9331(95)91862-X)) as
-`y = c + v·x + Σ_j a_j (w_j·x)^2` and studies cheap per-sample (NLMS) adaptation when the target's low-rank quadratic interaction drifts.
+The work revisits a squared-input neuron that the author sketched in 1995 presentation slides (unpublished), written here as
+`y = c + v·x + Σ_j a_j (w_j·x)^2`, and studies cheap per-sample (NLMS) adaptation when the target's low-rank quadratic interaction drifts. The published 1995 paper ([Mazumdar, *Microprocessors and Microsystems* 19(4):231–234, 1995](https://doi.org/10.1016/0141-9331(95)91862-X)) is cited for the hardware lineage only; its documented learning mechanism is simplified back-propagation with random-threshold logic.
+
+Main finding: when low-rank quadratic interactions rotate, squared NLMS with decoupled coefficient and projection step sizes (the dual-normalised update) matches truncated RLS's error on the tested streams at two orders of magnitude less arithmetic. The shared-denominator control (Exp08) shows that this rotation gain comes from decoupling the two step sizes; the separate denominator adds a modest 0.02–0.04 nRMSE improvement under eigenvalue sign reversal. Rank-8 sign change is a weak spot.
 
 ## Contents
 
@@ -16,7 +18,8 @@ The work revisits the author's 1995 squared-input neuron ([Mazumdar, *Microproce
 | `experiments/05_dualnorm_preregistered` | Preregistered (hash-locked) confirmation of dual-normalised squared NLMS |
 | `experiments/06_dualnorm_2k_preregistered` | Preregistered confirmation of the 2k-wide dual-normalised model and a re-seeding fix (negative) |
 | `experiments/07_sena_learning_gate` | Ablation of the SENA peaked reverse learning gate vs open, rate-matched random and window gates |
-| `hardware/papilio_squared_nlms` | Bit-exact fixed-point Python model, Verilog cores, Icarus testbenches, ISE 14.7 build scripts for Papilio Pro (Spartan-6 LX9), UART host script |
+| `experiments/08_shared_denominator_control` | Preregistered (hash-locked) control: separate step sizes with one shared denominator vs dual normalisation; rotation equivalent 6/6, separate denominator helps under sign change 4/7 |
+| `hardware/papilio_squared_nlms` | Bit-exact fixed-point Python model, Verilog cores, Icarus testbenches, ISE 14.7 build scripts and implementation reports (`ise_results/`) for Papilio Pro (Spartan-6 LX9), UART host script |
 | `manuscript` | LaTeX source, bibliography, figures, compiled PDF and DOCX |
 
 Each experiment folder has its own `REPORT.md`, source, `config.json`, `package_versions.txt`, summary/per-seed CSVs, plots and a `*_results_to_share.zip`. Large raw per-run outputs and virtual environments are omitted; every experiment regenerates them from its scripts and seeds.
@@ -24,12 +27,12 @@ Each experiment folder has its own `REPORT.md`, source, `config.json`, `package_
 ## Status
 
 - All results are on synthetic data.
-- FPGA cores are verified bit-exact in simulation only (1,014 / 1,053 / 4,190 cycles per update). Resource figures are Yosys estimates; ISE 14.7 place-and-route, timing and board power measurements are pending.
+- FPGA cores: **ISE-implemented and board-verified bit-exact (power measurement pending).** Xilinx ISE 14.7 on the XC6SLX9; all three cores meet 32 MHz (reports in `hardware/papilio_squared_nlms/ise_results/`). On-board UART replay on a Papilio Pro (30 Dec 2026): 18/18 runs BIT-EXACT PASS, board cycle counts 1,014 / 1,053 / 4,190 per update, equal to simulation (`hardware/papilio_squared_nlms/board_results/`). Power figures are XPower estimates; physical power has not been measured yet.
 - Operation counts are analytic estimates, not hardware measurements.
 
 ## Related
 
-Hardware lineage: [SENA-stochastic-FPGA-learning](https://github.com/hsmazumdar/SENA-stochastic-FPGA-learning) (UART modules and Papilio constraints reused under its MIT licence; see `hardware/papilio_squared_nlms/LICENSE_NOTICE.md`).
+Hardware lineage (unpublished work): [SENA-stochastic-FPGA-learning](https://github.com/hsmazumdar/SENA-stochastic-FPGA-learning) (UART modules and Papilio constraints reused under its MIT licence; see `hardware/papilio_squared_nlms/LICENSE_NOTICE.md`).
 
 ## Licence
 

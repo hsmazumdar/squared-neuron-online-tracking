@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Exp08 shared-denominator control (noise 0.1, 24 fresh evaluation seeds, stream-average clean nRMSE, mean). \emph{sq}: one step size, one shared denominator; \emph{shared}: separate $\mu_a,\mu_w$, one shared denominator; \emph{dual}: separate $\mu_a,\mu_w$ and separate denominators. $\Delta$ = dual $-$ shared with paired 95\% bootstrap CI; margin 0.01. $F$ = fraction of the sq$\to$dual gap closed by shared (only where the gap exceeds 0.01). In the $2r$, $r=8$ sign-change row the dual setting chosen on tuning seeds was a high-variance near-tie (see text).}
+\label{tab:exp08}
+\begin{tabular}{llrrrrrr}
+\toprule
+Scenario & $k$ & sq & shared & dual & $\Delta$ (dual$-$shared) [95\% CI] & $F$ & RLS-trunc \\
+\midrule
+Rotate slow, $r=2$ & $r$ & 0.0467 & 0.0433 & 0.0432 & $-0.0001$ [$-0.0001$, $-0.0001$] & -- & 0.0417 \\
+Rotate slow, $r=4$ & $r$ & 0.0597 & 0.0521 & 0.0521 & $-0.0001$ [$-0.0001$, $-0.0000$] & -- & 0.0494 \\
+Rotate slow, $r=8$ & $r$ & 0.0630 & 0.0587 & 0.0586 & $-0.0001$ [$-0.0001$, $-0.0000$] & -- & 0.0543 \\
+Rotate fast, $r=2$ & $r$ & 0.0761 & 0.0670 & 0.0669 & $-0.0001$ [$-0.0001$, $-0.0001$] & -- & 0.0744 \\
+Rotate fast, $r=4$ & $r$ & 0.0980 & 0.0853 & 0.0853 & $-0.0000$ [$-0.0000$, $+0.0000$] & 1.00 & 0.0886 \\
+Rotate fast, $r=8$ & $r$ & 0.1105 & 0.1021 & 0.1021 & $-0.0000$ [$-0.0000$, $+0.0000$] & -- & 0.0999 \\
+Sign change, $r=2$ & $r$ & 0.2736 & 0.0839 & 0.0628 & $-0.0211$ [$-0.0221$, $-0.0202$] & 0.90 & 0.0724 \\
+Sign change, $r=4$ & $r$ & 0.3275 & 0.0968 & 0.0768 & $-0.0200$ [$-0.0217$, $-0.0180$] & 0.92 & 0.0681 \\
+Sign change, $r=8$ & $r$ & 0.2191 & 0.1803 & 0.1412 & $-0.0392$ [$-0.0472$, $-0.0308$] & 0.50 & 0.0743 \\
+Sign change, $r=4$ & $2r$ & 0.1045 & 0.0985 & 0.0786 & $-0.0199$ [$-0.0216$, $-0.0179$] & 0.23 & 0.0681 \\
+Sign change, $r=8$ & $2r$ & 0.1104 & 0.1007 & 0.1424 & $+0.0417$ [$+0.0173$, $+0.0700$] & -- & 0.0743 \\
+Mixed, $r=4$ & $2r$ & 0.1132 & 0.0989 & 0.0988 & $-0.0001$ [$-0.0001$, $+0.0000$] & 1.00 & 0.0946 \\
+Mixed, $r=8$ & $2r$ & 0.1259 & 0.1161 & 0.1161 & $+0.0000$ [$-0.0000$, $+0.0000$] & -- & 0.1095 \\
+\bottomrule
+\end{tabular}
+\end{table}

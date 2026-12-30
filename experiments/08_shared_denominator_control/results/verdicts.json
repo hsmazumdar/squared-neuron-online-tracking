@@ -1,0 +1,49 @@
+{
+ "primary": {
+  "H1": "PARTIALLY SUPPORTED",
+  "H1_cells_supporting": [
+   "eigdrift r2 k1x",
+   "eigdrift r4 k1x",
+   "eigdrift r8 k1x",
+   "eigdrift r4 k2x"
+  ],
+  "H1_count": "4/7",
+  "H1_k1x_subset": "3/3",
+  "H1_contrary_cells": [
+   "eigdrift r8 k2x"
+  ],
+  "H2": "PASS",
+  "H2_count": "6/6",
+  "H2_cells_passing": [
+   "rotate_slow r2 k1x",
+   "rotate_slow r4 k1x",
+   "rotate_slow r8 k1x",
+   "rotate_fast r2 k1x",
+   "rotate_fast r4 k1x",
+   "rotate_fast r8 k1x"
+  ]
+ },
+ "extended": {
+  "H1": "PARTIALLY SUPPORTED",
+  "H1_cells_supporting": [
+   "eigdrift r2 k1x",
+   "eigdrift r4 k1x",
+   "eigdrift r4 k2x"
+  ],
+  "H1_count": "3/7",
+  "H1_k1x_subset": "2/3",
+  "H1_contrary_cells": [
+   "eigdrift r8 k2x"
+  ],
+  "H2": "PASS",
+  "H2_count": "6/6",
+  "H2_cells_passing": [
+   "rotate_slow r2 k1x",
+   "rotate_slow r4 k1x",
+   "rotate_slow r8 k1x",
+   "rotate_fast r2 k1x",
+   "rotate_fast r4 k1x",
+   "rotate_fast r8 k1x"
+  ]
+ }
+}

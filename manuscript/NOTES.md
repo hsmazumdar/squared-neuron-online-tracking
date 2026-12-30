@@ -11,12 +11,14 @@
 3. **IEEE Transactions on Neural Networks and Learning Systems (TNNLS)** — High-impact target if real-world streaming benchmarks and full on-board FPGA synthesis/power measurements are completed prior to submission.
 4. **Neural Networks** (Elsevier) — Suitable if expanded with theoretical convergence/stability analysis of dual-normalised squared NLMS around $a_j = 0$.
 
-## Remaining Open `\todo{}` Items in `main.tex` (3)
-1. **Section 1 (Introduction):** Add archival citation, date, or venue details for the author's 1995 squared-input neuron presentation (slide 1).
-2. **Section 5.6 (FPGA Simulation, Table 4):** Replace Yosys 0.52 pre-route estimates with Xilinx ISE 14.7 post-map/par resource utilisation (Slice LUTs, Slice Registers, DSP48A1, RAMB16/RAMB8), post-route $f_{\max}$ and $31.25\,$ns timing closure on XC6SLX9, on-board bit-exact UART verification results, and measured idle vs.\ active loop power/energy per update on Papilio Pro.
-3. **Data and Code Availability:** Insert the public GitHub / Zenodo repository URL and archival DOI once the experiment packages (Exp01–Exp06, SENA gate, Papilio Pro) are published.
+## Open items after v2 (30 Dec 2026)
+1. **Board results:** integrated (18/18 bit-exact, board cycles = model). **Measured power is still pending.** When the USB-meter readings are in, replace the bracketed "[… power: measurement pending]" note in Table 5 and the last sentence of the Section 5.7 "On-board verification" paragraph, and update the abstract's "power figures are vendor estimates".
+2. **Exp08:** integrated in Section 5.6 (Table 4). Rank-8 sign change is now stated as a weak spot.
+2a. The abstract is about 350 words; trim it if the target journal caps abstracts at 250 words.
+3. The real-data streaming benchmark (review point 6) is not done; it is listed as a limitation.
+4. The 1995 presentation slides are cited as unpublished; add an archival reference if one exists.
 
-*(Resolved since Draft 1: Exp06 preregistered confirmation of `dual_k2x` and full-grid negative result for stalled-unit re-seeding are now integrated in Section 5.5, Table 3, Figure 7, Abstract, Contributions, Discussion, and Conclusion.)*
+Build: run `pdflatex/bibtex` (see `/workspace/snn_rev2/build_pdf.sh`), then `python3 build_docx.py && python3 postfix_docx.py main.docx && python3 verify_docx.py`. The DOCX takes all numbers from `main.aux`, so always build the PDF first.
 
 ## Bibliographic / Verification Notes
 - All 13 entries in `refs.bib` were verified via web search (titles, authors, venues, years, DOIs/pages) or directly from the author's repository (`mazumdar2026sena`, commit `dae8933`).

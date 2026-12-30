@@ -1,8 +1,38 @@
-# Papilio Pro squared-input NLMS cores — FPGA-ready package (simulation-verified)
+# Papilio Pro squared-input NLMS cores (ISE-implemented and board-verified bit-exact; power measurement pending)
 
-Prepared 30 Dec 2026 (IST) on the Linux box. **Nothing here has been synthesised with ISE or run on a board yet.**
-Every hardware number below is either an iverilog simulation result (cycle counts and bit-exactness) or a
-**yosys estimate**. Yosys estimates are not ISE results. ISE 14.7 map/par/timing on your Windows PC gives the numbers to report.
+**Status (30 Dec 2026, IST):**
+* **RTL simulation (Icarus Verilog 12.0):** bit-exact against the Python integer model for all three cores (sq, dual, fq) at WD 24, with cycle counts of 1,014 / 1,053 / 4,190 per predict-and-update.
+* **Xilinx ISE 14.7 implementation (P.20131013, XC6SLX9-2TQG144): done.** All three cores meet the 31.25 ns (32 MHz) constraint with timing score 0. The reports are in [`ise_results/`](ise_results/) (see the table below).
+* **On-board UART replay (Papilio Pro, 30 Dec 2026): done, 18/18 BIT-EXACT PASS.** 3 cores × 2 streams × 3 repeats; 0 prediction and 0 final-state mismatches; board cycle counts 1,014 / 1,053 / 4,190 per update, equal to the model. See [`board_results/SUMMARY.md`](board_results/SUMMARY.md).
+* **Measured power: pending.** Power and energy figures are XPower estimates until a USB power-meter measurement is added.
+
+Every number below is labelled by its source: analytic count, simulation, ISE vendor estimate, or board measurement. The Yosys figures further down are pre-ISE estimates kept for reference only; the ISE results supersede them.
+
+## ISE 14.7 implementation results (vendor reports, not board measurements)
+| Core | Slice LUTs | Slice registers | Occupied slices | DSP48A1 | RAMB16 | Min period (fmax) | Worst setup slack | XPower total (dynamic / static) | Energy per update at 32 MHz (estimate) | Reports |
+|---|---|---|---|---|---|---|---|---|---|---|
+| sq | 1,485 (25%) | 660 | 465 (32%) | 6 | 2 | 21.742 ns (46.0 MHz) | 9.508 ns | 30.25 mW (15.60 / 14.65) | 0.96 µJ | [sq_wd24](ise_results/sq_wd24/) |
+| dual | 1,564 (27%) | 660 | 481 (33%) | 6 | 2 | 21.274 ns (47.0 MHz) | 9.976 ns | 30.98 mW (16.33 / 14.65) | 1.02 µJ | [dual_wd24](ise_results/dual_wd24/) |
+| fq | 1,733 (30%) | 664 | 562 (39%) | 6 | 2 | 21.291 ns (47.0 MHz) | 9.959 ns | 32.81 mW (18.14 / 14.67) | 4.30 µJ | [fq_wd24](ise_results/fq_wd24/) |
+
+* Sources: `*_map.mrp` (utilisation), `*.twr` (timing; "Timing errors: 0  Score: 0"), `*.pwr` (XPower Analyzer, vectorless, default activity), `*.par`, `*.syr` and the `xtclsh` build log, plus the `.bit` bitstreams.
+* The critical path in all three runs goes from the register-file block RAM through the DSP48A1 multiplier to the product register.
+* Energy per update = XPower total × simulated cycles / 32 MHz. It is an estimate, not a measurement.
+* These cores implement k = 2, d = 16 (rank 2) only. The k = 2r (width-doubled) results in the paper are software-only.
+
+## Board results (Papilio Pro, 30 Dec 2026; power measurement pending)
+Bitstreams from `ise_results/{sq,dual,fq}_wd24/` were loaded to FPGA SRAM only with `papilio-prog` (SPI flash not written). The unchanged host script replayed seed-200, 2,048-sample vector sets over the board UART (FT2232 channel B, opened through the FTDI D2XX driver by `board_results/d2xx_host_launcher.py`, because on the test PC only channel A had a COM port). Each core ran 3 times on each stream.
+
+| Core | Stream | Runs | Verdict | Prediction mismatches | Final-state mismatches | Cycles/update (board = model) | Core time at 32 MHz | Board nRMSE vs clean |
+|---|---|---|---|---|---|---|---|---|
+| sq | rotate_fast | 3 | BIT-EXACT PASS ×3 | 0 | 0 of 51 | 1,014 | 31.69 µs | 0.0649 |
+| sq | eigdrift | 3 | BIT-EXACT PASS ×3 | 0 | 0 of 51 | 1,014 | 31.69 µs | 0.1376 |
+| dual | rotate_fast | 3 | BIT-EXACT PASS ×3 | 0 | 0 of 51 | 1,053 | 32.91 µs | 0.0627 |
+| dual | eigdrift | 3 | BIT-EXACT PASS ×3 | 0 | 0 of 51 | 1,053 | 32.91 µs | 0.0546 |
+| fq | rotate_fast | 3 | BIT-EXACT PASS ×3 | 0 | 0 of 153 | 4,190 | 130.94 µs | 0.1079 |
+| fq | eigdrift | 3 | BIT-EXACT PASS ×3 | 0 | 0 of 153 | 4,190 | 130.94 µs | 0.0797 |
+
+Board nRMSE values equal the simulation values and are identical across repeats. Host UART time was about 16 ms per sample (about 62 samples/s); that is link overhead, not core compute. Power was not measured; see step 5 below for the procedure. Logs, per-run JSON and details: [`board_results/`](board_results/).
 
 ## What is inside
 | Folder | Contents |
@@ -16,8 +46,8 @@ Every hardware number below is either an iverilog simulation result (cycle count
 | `yosys/` | yosys 0.52 `synth_xilinx -family xc6s` scripts and `stat` outputs (estimates) |
 | `results/` | word-length study (per seed + summary), vector summaries |
 
-Credits: UART modules, UCF pins, ISE TCL structure and the host verification workflow come from
-Dr Himanshu S. Mazumdar's *SENA-stochastic-FPGA-learning* @ dae8933 (MIT). See `LICENSE_NOTICE.md`.
+Credits: UART modules, UCF pins, ISE TCL structure and the host verification workflow are adapted from the author's
+unpublished *SENA-stochastic-FPGA-learning* code @ dae8933 (MIT). See `LICENSE_NOTICE.md`.
 
 ## Algorithms (float definitions: exp04 `oadapt4.py`)
 Rank k = 2, d = 16 inputs, prequential (predict, then update):
@@ -66,7 +96,7 @@ The interpreter and the direct integer model agree bit for bit on every vector s
 | dual | 133/59/67/2 (262 instr.) | **1,053** | 32.9 µs | rotate_fast and eigdrift: 0 and 0 of 104,448, PASS |
 | fq | 594/158/293/1 (1,047 instr.) | **4,190** | 130.9 µs | rotate_fast and eigdrift: 0 and 0 of 313,344, PASS |
 
-† This is cycles divided by 32 MHz, assuming the design meets 32 MHz. That is not yet verified, because only ISE timing can confirm it.
+† This is cycles divided by 32 MHz. ISE 14.7 confirms that all three cores meet 32 MHz (see the ISE table above).
 
 * Cycle counts do not depend on the data. Every sample in every run equalled the closed-form model 4·(MAC+LDA+ST) + 7·RECIP + 3.
   The architecture is deliberately simple: 4 cycles per instruction with no overlap.
@@ -82,7 +112,7 @@ The interpreter and the direct integer model agree bit for bit on every vector s
 
   The board must reproduce these exactly.
 
-## Yosys estimates (yosys 0.52, `synth_xilinx -family xc6s`; NOT ISE)
+## Yosys estimates (yosys 0.52, `synth_xilinx -family xc6s`; pre-ISE, superseded by the ISE results above)
 | Full top, WD 24 | LUTs | FFs | DSP48A1 | Block RAM |
 |---|---|---|---|---|
 | sq | 1,502 | 646 | 7 | 2 RAMB16 + 7 RAMB8 |
@@ -90,11 +120,11 @@ The interpreter and the direct integer model agree bit for bit on every vector s
 | fq | 1,475 | 647 | 7 | 6 RAMB16 |
 
 The XC6SLX9 has 5,720 LUTs, 11,440 FFs, 16 DSP48A1 and 32 RAMB16. These designs share one datapath and differ only in ROM contents and register-file use. A bare core at WD 32 is estimated at 1,450 LUTs, 295 FFs, 7 DSP48A1, 2 RAMB16 and 7 RAMB8.
-Yosys gives no timing for Spartan-6. **The 32 MHz timing is the main risk.**
+Yosys gives no timing for Spartan-6; the ISE timing reports above resolve this (all three cores meet 31.25 ns).
 The ST path (56-bit round, variable barrel shift and saturation in one cycle) and the 24×24 multiply both sit between registers.
-If ISE fails 31.25 ns, report the failing path. Splitting ST into two cycles adds 65 cycles for sq, 67 for dual and 293 for fq.
+Had ISE failed 31.25 ns, splitting ST into two cycles would have added 65 cycles for sq, 67 for dual and 293 for fq. This was not needed.
 
-## Steps on the Windows PC
+## How the ISE results were produced, and how to run the board test (Windows PC)
 1. **Build.** Copy the folder, open an *ISE 14.7 Command Prompt* (or run `settings64.bat`), then run:
    `cd ise\sq_wd24` and `xtclsh build_ise.tcl`. Repeat for `dual_wd24` and `fq_wd24`.
    The TCL copies the ROM file into the project folder, because XST resolves `$readmemh` relative to the project. You can also open the generated `.xise` in Project Navigator.
@@ -102,17 +132,17 @@ If ISE fails 31.25 ns, report the failing path. Splitting ST into two cycles add
    * `*_map.mrp` gives Slice LUTs, Slice Registers, DSP48A1s and RAMB16/RAMB8.
    * `*.twr` gives the minimum period and fmax, and whether the constraint was met.
    * `*.syr` should show that `rom` and `rfa/rfb` were inferred as block RAM.
-3. **Program.** Run `papilio-prog -v -f papilio_sq_top.bit` (from Papilio Loader; SENA used the same) or use the Papilio Loader GUI.
+3. **Program.** Run `papilio-prog -v -f papilio_sq_top.bit` (from Papilio Loader) or use the Papilio Loader GUI.
    This loads SRAM only, so it is lost at power-off.
 4. **Run:** `pip install pyserial numpy`, then
    `python host\papilio_sqnlms_host.py --port COM10 --vectors vectors\rotate_fast_sq_wd24\vectors.json --out board_sq_rotate.json`
-   Use the UART COM port, which was COM10 or COM11 in the SENA notes. Do this for each algorithm and both scenarios using the matching bitstream; the host refuses a WD/F mismatch.
+   Use the board's UART channel (FTDI channel B). On some PCs only the JTAG channel gets a COM port; the UART channel can then be opened through the FTDI D2XX driver. Do this for each algorithm and both scenarios using the matching bitstream; the host refuses a WD/F mismatch.
    A run passes when it prints `BIT-EXACT PASS`: every prediction equals the model, the final 51 or 153 state words match, and cycles equal the model.
 5. **Power, optional.** With a USB power meter, read the idle board. Then send the 'L' command to make the core loop with no UART traffic (for example `ser.write(b'L'+struct.pack('<I', 600000))` is about 19 s for sq) and read the active power.
    Energy per update = (P_loop − P_idle) × cycles / 32 MHz. Report both raw powers and how you measured them. Note that a USB meter includes the FTDI chip and regulators.
 
-## What to report back
-For each of sq, dual and fq:
+## What the board results report
+For each of sq, dual and fq (power still to be added):
 * Slice LUTs, slice registers, DSP48A1 and RAMB16/RAMB8 from MAP
 * post-route minimum period and fmax from TWR, and whether 31.25 ns was met
 * measured cycles per update, which should be 1,014, 1,053 and 4,190
@@ -120,7 +150,7 @@ For each of sq, dual and fq:
 * UART milliseconds per sample, kept separate from core time
 * idle and loop power, if measured
 
-Bring back the `.syr`, `_map.mrp`, `.par`, `.twr` files and the host JSON outputs.
+The ISE reports are archived in `ise_results/`; the host JSON outputs and logs are in `board_results/`.
 
 ## Reproduce on Linux
 ```

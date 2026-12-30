@@ -1,0 +1,214 @@
+{
+ "experiment": "exp08: PREREGISTERED shared-denominator control (shared_sep): separate step sizes mu_a, mu_w with ONE shared NLMS denominator vs dual-normalised squared NLMS (dual) vs original squared NLMS (sq)",
+ "d": 16,
+ "ranks": [
+  2,
+  4,
+  8
+ ],
+ "noise_levels": [
+  0.1
+ ],
+ "scenarios": [
+  "abrupt",
+  "rotate_slow",
+  "rotate_fast",
+  "eigdrift",
+  "mixed"
+ ],
+ "eval_seeds": [
+  800,
+  801,
+  802,
+  803,
+  804,
+  805,
+  806,
+  807,
+  808,
+  809,
+  810,
+  811,
+  812,
+  813,
+  814,
+  815,
+  816,
+  817,
+  818,
+  819,
+  820,
+  821,
+  822,
+  823
+ ],
+ "tuning_seeds": [
+  3000,
+  3001,
+  3002,
+  4000,
+  4001,
+  4002
+ ],
+ "base_seed": 20261230,
+ "burn_in": 2000,
+ "burn_in_holdout": 500,
+ "stream_len": 16000,
+ "switch_every": 4000,
+ "rotation_speed_deg_per_1000": {
+  "rotate_slow": 5,
+  "rotate_fast": 20
+ },
+ "rotation_generator": "random skew-symmetric G (N(0,1) entries, G-G^T), scaled so its largest |eigenvalue| (fastest plane rotation rate) = 1; U_{t+1} = expm(theta G) U_t with theta = speed in rad/sample; rotation starts after burn-in",
+ "eigdrift": {
+  "flip_samples": 8000,
+  "flip_rule": "lambda_1(t) = lambda_1(0) cos(pi min(t,8000)/8000) (positive -> negative)",
+  "other_rule": "lambda_j(t) = lambda_j(0) (1 + 0.5 s_j sin(2 pi t / 16000)), s_j random +-1",
+  "renormalised_each_sample": true
+ },
+ "eig_magnitude_range": [
+  0.5,
+  1.5
+ ],
+ "sign_rule": "ceil(r/2) positive, floor(r/2) negative eigenvalues",
+ "variance_normalisation": "analytic: Var(x^T Q x) = 2||Q||_F^2 = 1 for x ~ N(0,I) at every sample (exp02 normalised empirically on the training set; equivalent in expectation)",
+ "noise_applies_to": "observed labels used for updates/tuning; all reported nRMSE scored against clean targets (clean sd = 1)",
+ "methods": {
+  "sq_k1x": "original squared NLMS, k=r: all of c,v,a,W step mu*e/(eps+G), G = 1+||x||^2+sum_j p_j^4+||x||^2 sum_j s_j^2, p_j=w_j.x, s_j=2 a_j p_j (exp03-06 run_squared, unchanged)",
+  "shared_k1x": "CONTROL shared_sep, k=r: c,v,a step mu_a*e/(eps+G); W step mu_w*e/(eps+G); SAME G as sq (one shared denominator, two step sizes). mu_a=mu_w reproduces sq exactly",
+  "dual_k1x": "dual-normalised squared NLMS, k=r: c,v,a step mu_a*e/(eps+G_a), G_a = 1+||x||^2+sum_j p_j^4; W step mu_w*e/(eps+G), G = G_a + ||x||^2 sum_j s_j^2 (exp05/06 run_dual, unchanged)",
+  "sq_k2x": "sq with k=2r (warm start: burn-in rank-truncated fit with 2r components)",
+  "shared_k2x": "shared_sep with k=2r (same warm start)",
+  "dual_k2x": "dual with k=2r (same warm start)",
+  "fq_nlms": "reference: full-quadratic NLMS (153 features), exp05/06 unchanged",
+  "rls_trunc": "reference: full-quadratic RLS + rank-r truncation every 10 samples, exp05/06 unchanged"
+ },
+ "grids": {
+  "step_mu_a_primary": [
+   0.003,
+   0.01,
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1.0
+  ],
+  "step_mu_a_extension": [
+   1.5,
+   1.9,
+   2.5
+  ],
+  "step_mu_w": [
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5,
+   1.9,
+   2.5
+  ],
+  "sq_mu": [
+   0.003,
+   0.01,
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5,
+   1.9,
+   2.5
+  ],
+  "fq_mu": [
+   0.01,
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5,
+   1.9
+  ],
+  "rls_lambda": [
+   0.96,
+   0.97,
+   0.98,
+   0.99,
+   0.995,
+   0.998,
+   0.999
+  ],
+  "grid_notes": "dual and shared_sep share the IDENTICAL step grid: primary = exp06 dual grid mu_a {0.003..1.0} x mu_w {0.03..2.5} (56 pairs); preregistered sensitivity grid adds mu_a {1.5,1.9,2.5} (80 pairs) for BOTH models, because shared_sep divides the a-step by the larger joint denominator and may want larger mu_a. sq grid = union of the two step axes (10 values; superset of exp05/06 sq grid)."
+ },
+ "tuning_rule": "per (scenario, rank, method[, grid]): config with lowest mean prequential MSE against OBSERVED labels over the 6 tuning seeds; configs that diverge on any tuning seed excluded. Eval seeds 800-823 never used for selection.",
+ "burn_in_ridge_alphas": [
+  1e-08,
+  1e-07,
+  1e-06,
+  1e-05,
+  0.0001,
+  0.001,
+  0.01,
+  0.1,
+  1,
+  10,
+  100
+ ],
+ "ridge_alpha_scaling": "penalty = alpha * n * ||beta||^2, intercept unpenalised (centred) - as exp02",
+ "rls_trunc_every": 10,
+ "block": 200,
+ "angle_every": 100,
+ "recovery_window": 100,
+ "recovery_thresholds": [
+  0.1,
+  0.2
+ ],
+ "recovery_rule": "after each switch s, first t >= s+99 whose trailing 100-sample window (entirely post-switch) has clean nRMSE <= threshold; recovery = t-s+1 samples; never -> censored at 4000 (segment length) and counted",
+ "divergence_rule": "any non-finite or |prediction| > 1e6 -> config diverged",
+ "nlms_eps": 1e-08,
+ "eigh_flops_estimate": "9 d^3 (Golub & Van Loan symmetric QR with vectors), split half mults / half adds",
+ "cholesky_flops_estimate": "p^3/3 mults + p^3/3 adds, plus 2 triangular solves p^2 mults + p^2 adds",
+ "bootstrap_resamples": 10000,
+ "bootstrap_seed": 7,
+ "tie_margin_nrmse": 0.01,
+ "workers": 7,
+ "mixed": {
+  "rotation_deg_per_1000": 20,
+  "rule": "subspace rotates exactly as rotate_fast (20 deg/1000 samples, own random generator G) AND eigenvalues follow the eigdrift schedule (lambda_1 flips sign via cos over 8000 samples, others modulated), renormalised to unit clean variance each sample"
+ },
+ "smoke_seeds": [
+  9008
+ ],
+ "angle_curve_every": 400,
+ "fix": {
+  "check_every": 16,
+  "oja_renorm_every": 16,
+  "beta": 0.01,
+  "stall_rule": "every 16 samples: r_j = |a_j| * ||w_j||^2; unit j is 'stalled' at a check if r_j < tau * max_i r_i; its counter adds 16 if stalled, else resets to 0; when the counter reaches Ts the unit is re-seeded and its counter reset",
+  "reseed_resid": "w_j <- u * sqrt(mean_i r_i), a_j <- s * 2 tau, where (u, s) = (u_plus, +1) if g_plus - g_tr >= g_minus + g_tr else (u_minus, -1); u_plus/u_minus are streaming Oja estimates of the top/bottom eigenvector of E[e x x^T] = 2 dQ + tr(dQ) I (dQ = target minus model quadratic part): u_plus += eta e/(1+||x||^2) (u_plus.x) x, u_minus -= eta e/(1+||x||^2) (u_minus.x) x, renormalised every 16 samples; g_plus/g_minus = EMA(beta) of +e (u_plus.x)^2 and -e (u_minus.x)^2; g_tr = EMA(beta) of e ||x||^2/(d+2) (= tr dQ in expectation) removes the identity offset",
+  "reseed_random": "ablation: same stall rule; w_j <- g/||g|| * sqrt(mean_i r_i) with g ~ N(0,I) from a per-stream RNG, a_j <- -sign(a_j) * 2 tau (zero arithmetic for the tracker; random draws not counted as arithmetic)"
+ },
+ "cells_k1x": {
+  "scenarios": [
+   "rotate_slow",
+   "rotate_fast",
+   "eigdrift"
+  ],
+  "ranks": [
+   2,
+   4,
+   8
+  ]
+ },
+ "cells_k2x": {
+  "scenarios": [
+   "eigdrift",
+   "mixed"
+  ],
+  "ranks": [
+   4,
+   8
+  ]
+ }
+}

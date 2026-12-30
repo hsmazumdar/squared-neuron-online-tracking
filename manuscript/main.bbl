@@ -1,4 +1,4 @@
-\begin{thebibliography}{14}
+\begin{thebibliography}{24}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -12,14 +12,6 @@ Himanshu~S. Mazumdar.
 \newblock \emph{Microprocessors and Microsystems}, 19\penalty0 (4):\penalty0
   231--234, 1995.
 \newblock \doi{10.1016/0141-9331(95)91862-X}.
-
-\bibitem[Mazumdar(2026)]{mazumdar2026sena}
-Himanshu~S. Mazumdar.
-\newblock {SENA-stochastic-FPGA-learning}: Stochastic electronic neural
-  architecture on {FPGA}.
-\newblock GitHub repository, commit \texttt{dae8933}, 2026.
-\newblock URL
-  \url{https://github.com/hsmazumdar/SENA-stochastic-FPGA-learning}.
 
 \bibitem[Livni et~al.(2014)Livni, Shalev-Shwartz, and
   Shamir]{livni2014computational}
@@ -87,6 +79,85 @@ Simon~S. Haykin.
 \newblock Pearson, 5th edition, 2014.
 \newblock ISBN 978-0-13-267145-3.
 
+\bibitem[Panicker et~al.(1998)Panicker, Mathews, and
+  Sicuranza]{panicker1998adaptive}
+T.~M. Panicker, V.~J. Mathews, and G.~L. Sicuranza.
+\newblock Adaptive parallel-cascade truncated {Volterra} filters.
+\newblock \emph{IEEE Transactions on Signal Processing}, 46\penalty0
+  (10):\penalty0 2664--2673, 1998.
+\newblock \doi{10.1109/78.720369}.
+
+\bibitem[Liu et~al.(2024)Liu, Li, and He]{liu2024robust}
+Qianqian Liu, Zhigang Li, and Yigang He.
+\newblock A robust adaptive decomposable {Volterra} filter based on the
+  hyperbolic tangent {Leclerc} function and its performance analysis.
+\newblock \emph{International Journal of Adaptive Control and Signal
+  Processing}, 38\penalty0 (6):\penalty0 2255--2271, 2024.
+\newblock \doi{10.1002/acs.3802}.
+
+\bibitem[Mathews and Sicuranza(2000)]{mathews2000polynomial}
+V.~John Mathews and Giovanni~L. Sicuranza.
+\newblock \emph{Polynomial Signal Processing}.
+\newblock Wiley, New York, 2000.
+\newblock ISBN 978-0-471-03414-8.
+
+\bibitem[Favier et~al.(2012)Favier, Kibangou, and
+  Bouilloc]{favier2012nonlinear}
+G{\'e}rard Favier, Alain~Y. Kibangou, and Thomas Bouilloc.
+\newblock Nonlinear system modeling and identification using {Volterra-PARAFAC}
+  models.
+\newblock \emph{International Journal of Adaptive Control and Signal
+  Processing}, 26\penalty0 (1):\penalty0 30--53, 2012.
+\newblock \doi{10.1002/acs.1272}.
+
+\bibitem[Batselier et~al.(2017)Batselier, Chen, and Wong]{batselier2017tensor}
+Kim Batselier, Zhongming Chen, and Ngai Wong.
+\newblock Tensor network alternating linear scheme for {MIMO} {Volterra} system
+  identification.
+\newblock \emph{Automatica}, 84:\penalty0 26--35, 2017.
+\newblock \doi{10.1016/j.automatica.2017.06.033}.
+
+\bibitem[Auer et~al.(2021)Auer, Ploder, Paireder, Kov{\'a}cs, Lang, and
+  Huemer]{auer2021adaptive}
+Christina Auer, Oliver Ploder, Thomas Paireder, P{\'e}ter Kov{\'a}cs, Oliver
+  Lang, and Mario Huemer.
+\newblock Adaptive system identification via low-rank tensor decomposition.
+\newblock \emph{IEEE Access}, 9:\penalty0 139028--139042, 2021.
+\newblock \doi{10.1109/ACCESS.2021.3118095}.
+
+\bibitem[Paleologu et~al.(2017)Paleologu, Benesty, and
+  Ciochin{\u{a}}]{paleologu2017nlms}
+Constantin Paleologu, Jacob Benesty, and Silviu Ciochin{\u{a}}.
+\newblock An {NLMS} algorithm for the identification of bilinear forms.
+\newblock In \emph{Proceedings of the 25th European Signal Processing
+  Conference (EUSIPCO)}, pages 2620--2624, 2017.
+\newblock \doi{10.23919/EUSIPCO.2017.8081685}.
+
+\bibitem[Paleologu et~al.(2018)Paleologu, Benesty, and
+  Ciochin{\u{a}}]{paleologu2018adaptive}
+Constantin Paleologu, Jacob Benesty, and Silviu Ciochin{\u{a}}.
+\newblock Adaptive filtering for the identification of bilinear forms.
+\newblock \emph{Digital Signal Processing}, 75:\penalty0 153--167, 2018.
+\newblock \doi{10.1016/j.dsp.2018.01.010}.
+
+\bibitem[Duttweiler(2000)]{duttweiler2000proportionate}
+Donald~L. Duttweiler.
+\newblock Proportionate normalized least-mean-squares adaptation in echo
+  cancelers.
+\newblock \emph{IEEE Transactions on Speech and Audio Processing}, 8\penalty0
+  (5):\penalty0 508--518, 2000.
+\newblock \doi{10.1109/89.861368}.
+
+\bibitem[Azpicueta-Ruiz et~al.(2011)Azpicueta-Ruiz, Zeller, Figueiras-Vidal,
+  Arenas-Garc{\'i}a, and Kellermann]{azpicueta2011adaptive}
+Luis~Antonio Azpicueta-Ruiz, Marcus Zeller, An{\'i}bal~R. Figueiras-Vidal,
+  Jer{\'o}nimo Arenas-Garc{\'i}a, and Walter Kellermann.
+\newblock Adaptive combination of {Volterra} kernels and its application to
+  nonlinear acoustic echo cancellation.
+\newblock \emph{IEEE Transactions on Audio, Speech, and Language Processing},
+  19\penalty0 (1):\penalty0 97--110, 2011.
+\newblock \doi{10.1109/TASL.2010.2045185}.
+
 \bibitem[Oja(1982)]{oja1982simplified}
 Erkki Oja.
 \newblock Simplified neuron model as a principal component analyzer.
@@ -108,5 +179,13 @@ Pramod~Kumar Meher and Sang~Yoon Park.
 \newblock \emph{IEEE Transactions on Circuits and Systems I: Regular Papers},
   61\penalty0 (3):\penalty0 778--788, March 2014.
 \newblock \doi{10.1109/TCSI.2013.2284173}.
+
+\bibitem[Mazumdar(2026)]{mazumdar2026sena}
+Himanshu~S. Mazumdar.
+\newblock {SENA-stochastic-FPGA-learning}: Stochastic electronic neural
+  architecture on {FPGA}.
+\newblock Unpublished work; GitHub repository, commit \texttt{dae8933}, 2026.
+\newblock URL
+  \url{https://github.com/hsmazumdar/SENA-stochastic-FPGA-learning}.
 
 \end{thebibliography}
