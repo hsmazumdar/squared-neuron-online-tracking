@@ -19,5 +19,12 @@
   "n_state": 153,
   "nrmse_vectors": 0.07968217233182438,
   "nsat": 0
+ },
+ "shared_sep": {
+  "n_instr": 257,
+  "cycles_model": 1030,
+  "n_state": 51,
+  "nrmse_vectors": 0.06840159142190001,
+  "nsat": 0
  }
 }

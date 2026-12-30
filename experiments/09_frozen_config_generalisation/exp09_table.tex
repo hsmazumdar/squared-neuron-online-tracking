@@ -1,0 +1,45 @@
+\begin{table}[t]
+\centering
+\caption{Exp09 frozen-configuration generalisation (synthetic robustness test; 72 cells = 6 drift regimes $\times$ 4 input types $\times$ ranks 2/4/8, noise 0.1, 20 fresh evaluation seeds per cell). One configuration per method and rank was selected on pooled development streams and frozen. nRMSE: stream-average clean nRMSE, mean over cells; CI: stratified 95\% bootstrap. Regret: frozen minus per-scenario-tuned oracle. W/T/L: cells better/tied/worse than full-quadratic NLMS at the 0.01 margin.}
+\label{tab:exp09}
+\small
+\begin{tabular}{lrrrrrrlrl}
+\toprule
+Method & Ops $r{=}2$ & Ops $r{=}4$ & Ops $r{=}8$ & nRMSE $r{=}2$ & nRMSE $r{=}4$ & nRMSE $r{=}8$ & Pooled nRMSE [CI] & Regret & W/T/L vs FQ \\
+\midrule
+persistence & 0 & 0 & 0 & 1.022 & 1.021 & 1.021 & 1.021 [1.021, 1.022] & +0.000 & 0/0/72 \\
+static (warm start only) & 100 & 168 & 304 & 1.235 & 1.123 & 1.092 & 1.150 [1.142, 1.158] & +0.000 & 0/0/72 \\
+linear NLMS & 101 & 101 & 101 & 0.903 & 0.901 & 0.900 & 0.902 [0.901, 0.902] & +0.079 & 0/0/72 \\
+sq ($k=r$) & 252 & 402 & 702 & 0.269 & 0.206 & 0.186 & 0.220 [0.218, 0.222] & +0.021 & 16/18/38 \\
+shared ($k=r$) & 253 & 403 & 703 & 0.264 & 0.195 & 0.177 & 0.212 [0.210, 0.215] & +0.053 & 28/12/32 \\
+dual ($k=r$) & 254 & 404 & 704 & 0.217 & 0.196 & 0.178 & 0.197 [0.195, 0.200] & +0.048 & 17/20/35 \\
+shared ($k=2r$) & 403 & 703 & 1{,}303 & 0.128 & 0.123 & 0.143 & 0.131 [0.129, 0.134] & +0.005 & 48/24/0 \\
+dual ($k=2r$) & 404 & 704 & 1{,}304 & 0.129 & 0.123 & 0.143 & 0.131 [0.129, 0.134] & +0.007 & 48/24/0 \\
+full-quadratic NLMS & 1{,}053 & 1{,}053 & 1{,}053 & 0.168 & 0.162 & 0.159 & 0.163 [0.162, 0.164] & +0.003 & -- \\
+truncated RLS & 86{,}699 & 86{,}767 & 86{,}902 & 0.152 & 0.153 & 0.157 & 0.154 [0.153, 0.155] & +0.009 & 39/20/13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Exp09 pooled nRMSE by drift regime and by input type (frozen per-rank configurations; mean over the cells of each group).}
+\label{tab:exp09regime}
+\small
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Method & rotate\_slow & rotate\_fast & eigdrift & mixed & abrupt & switching & iid & corr & ar1 & corr\_ar1 \\
+\midrule
+persistence & 1.021 & 1.022 & 1.021 & 1.021 & 1.023 & 1.020 & 1.418 & 1.419 & 0.625 & 0.624 \\
+static (warm start only) & 0.626 & 1.211 & 1.078 & 1.411 & 1.251 & 1.323 & 1.145 & 1.147 & 1.143 & 1.165 \\
+linear NLMS & 0.900 & 0.901 & 0.903 & 0.903 & 0.903 & 0.900 & 1.077 & 1.078 & 0.739 & 0.712 \\
+sq ($k=r$) & 0.077 & 0.105 & 0.290 & 0.302 & 0.277 & 0.269 & 0.258 & 0.232 & 0.205 & 0.185 \\
+shared ($k=r$) & 0.076 & 0.098 & 0.287 & 0.298 & 0.250 & 0.264 & 0.250 & 0.223 & 0.199 & 0.177 \\
+dual ($k=r$) & 0.103 & 0.122 & 0.213 & 0.214 & 0.295 & 0.235 & 0.222 & 0.202 & 0.189 & 0.176 \\
+shared ($k=2r$) & 0.073 & 0.094 & 0.108 & 0.121 & 0.230 & 0.162 & 0.137 & 0.139 & 0.125 & 0.124 \\
+dual ($k=2r$) & 0.073 & 0.094 & 0.108 & 0.122 & 0.230 & 0.163 & 0.137 & 0.139 & 0.125 & 0.124 \\
+full-quadratic NLMS & 0.090 & 0.151 & 0.108 & 0.162 & 0.276 & 0.193 & 0.157 & 0.172 & 0.160 & 0.163 \\
+truncated RLS & 0.071 & 0.111 & 0.094 & 0.129 & 0.292 & 0.225 & 0.133 & 0.147 & 0.154 & 0.181 \\
+\bottomrule
+\end{tabular}
+\end{table}

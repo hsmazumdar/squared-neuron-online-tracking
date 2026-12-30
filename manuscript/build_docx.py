@@ -16,13 +16,24 @@ s = s.replace("\\date{\\today}", "\\date{30 December 2026}")
 s = re.sub(r"\\resizebox\{\\linewidth\}\{!\}\{%\n", "", s)
 s = s.replace("\\end{tabular}%\n}", "\\end{tabular}")
 s = re.sub(r"\\FloatBarrier\n", "", s)
-s = s.replace("\\renewcommand{\\thefigure}{A\\arabic{figure}}\n\\setcounter{figure}{0}\n", "")
+s = re.sub(r"\\renewcommand\{\\the(section|figure|table)\}\{S\\arabic\{\1\}\}\n", "", s)
+s = re.sub(r"\\setcounter\{(figure|table)\}\{0\}\n", "", s)
 s = re.sub(r"\\texorpdfstring\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\{[^{}]*\}", r"\1", s)
 s = s.replace("\\par\\smallskip\n", "\n")
 s = s.replace("$^\\dagger$", "\\textsuperscript{†}")
 # Exp08 table: paired difference + CI as plain text (one OMML object per cell is clipped in narrow Word columns)
 def _num(x): return x.replace("-", "\u2212")
 s = re.sub(r"\$([+-]?\d+\.\d+)\\;\[([+-]?\d+\.\d+), ([+-]?\d+\.\d+)\]\$", lambda m: f"{_num(m.group(1))} [{_num(m.group(2))}, {_num(m.group(3))}]", s)
+# Cost table (docx only): Word does not keep \multicolumn spans in a header row, so fold the
+# group labels (board / ISE / XPower) into each column header and drop the group row. No content change.
+_grp = re.search(r"^ & Analytic & Simulation & \\multicolumn.*\n", s, re.M)
+_h_old = "Core & ops & cycles & cycles & time (µs) & bit-exact & LUT / FF / slices & DSP / RAMB16 & f\\textsubscript{max} (MHz) [slack (ns)] & power (mW) & energy (µJ)"
+_h_new = "Core & Analytic ops & Sim. cycles & Board cycles & Board time (µs) & Board bit-exact & ISE LUT / FF / slices & ISE DSP / RAMB16 & ISE f\\textsubscript{max} (MHz) [slack (ns)] & XPower power (mW) & XPower energy (µJ)"
+if not _grp or _h_old not in s: sys.exit("cost-table header not found")
+s = s.replace(_grp.group(0), "").replace(_h_old, _h_new)
+# align (docx only): drop alignment ampersands, which LibreOffice shows as stray glyphs in OMML;
+# "&=" becomes "=", a column-separating "&" becomes a wide space. No content change.
+s = re.sub(r"\\begin\{align\}.*?\\end\{align\}", lambda m: m.group(0).replace("&=", "=").replace("&", "\\qquad "), s, flags=re.S)
 # captions: insert "Table N." / "Figure N." from the float's own label
 def fl(m):
     body = m.group(0); kind = m.group(1)
@@ -58,12 +69,12 @@ for ln in s.split("\n"):
     m = re.match(r"\\section\{(.*)\}\s*$", ln)
     if m:
         sec += 1; sub = 0
-        num = chr(64 + sec) if app else str(sec)
+        num = ("S%d" % sec) if app else str(sec)
         ln = "\\section*{%s.\\ \\ %s}" % (num, m.group(1))
     m = re.match(r"\\subsection\{(.*)\}\s*$", ln)
     if m:
         sub += 1
-        num = (chr(64 + sec) if app else str(sec)) + "." + str(sub)
+        num = (("S%d" % sec) if app else str(sec)) + "." + str(sub)
         ln = "\\subsection*{%s\\ \\ %s}" % (num, m.group(1))
     out.append(ln)
 s = "\n".join(out)

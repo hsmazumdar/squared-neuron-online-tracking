@@ -6,6 +6,9 @@ Three algorithms (float definitions: /workspace/snn_online_v4/oadapt4.py, exp04)
   dual : dual-normalised squared NLMS = exp04 'tworate' with P=1 (run_tworate): coefficients c,v,a use
          gc = 1+||x||^2+sum p2^2 and mu_a; projections W use gw = gc+||x||^2 sum s^2 and mu_w
   fq   : full-quadratic NLMS on phi=[1,x,x_i x_j (i<=j)] (153 features) (run_fq)
+  shared_sep (ALGO_ID 4, added 30 Dec 2026 IST): exp08 shared-denominator control (oadapt8.run_family mode='shared'):
+         ONE normaliser G = sq's gn, separate steps: c,v,a += mu_a e/G (1,x,p^2); W_j += mu_w e/G s_j x.
+         One RECIP per update; the reciprocal r and exponent E are reused for both steps. mu_a = mu_w gives sq bit-exactly.
 The 1e-8 'eps' of the float code is dropped: every normaliser is >= 1.0 so eps is below one LSB.
 
 Number format (all registers): signed WD-bit two's complement, F = WD-8 fraction bits (range +-128).
@@ -53,7 +56,7 @@ BASE = 32
 
 def regmap(algo, k=2):
     m = {}
-    if algo in ("sq", "dual"):
+    if algo in ("sq", "dual", "shared_sep"):
         m["c"] = BASE; m["v"] = BASE + 1; m["a"] = BASE + 1 + D; m["W"] = m["a"] + k
         m["p"] = m["W"] + k * D; m["p2"] = m["p"] + k; m["s"] = m["p2"] + k; m["u"] = m["s"] + k
         m["state"] = (BASE, m["p"])            # [lo, hi): c, v, a, W
@@ -86,7 +89,7 @@ class Prog:
 def build(algo, cfg, k=2):
     m = regmap(algo, k); P = Prog(); x = lambda i: R_X + i
     sh_st = cfg.FR - cfg.F
-    if algo in ("sq", "dual"):
+    if algo in ("sq", "dual", "shared_sep"):
         c, v, a, W, p, p2, s, u = m["c"], m["v"], m["a"], m["W"], m["p"], m["p2"], m["s"], m["u"]
         for j in range(k):                                  # p_j = w_j . x
             for i in range(D): P.mac(W + j * D + i, x(i), clr=(i == 0))
@@ -109,6 +112,11 @@ def build(algo, cfg, k=2):
             gc_acc(); P.mac(R_SS, R_XX); P.recip(R_RC)
             P.mac(R_MU, R_E, clr=True); P.st(R_ME); P.mac(R_ME, R_RC, clr=True); P.st(R_ST, imm=sh_st, useE=True)
             stw = R_ST
+        elif algo == "shared_sep":          # one shared denominator G, one RECIP; E stays latched for both steps
+            gc_acc(); P.mac(R_SS, R_XX); P.recip(R_RC)
+            P.mac(R_MU, R_E, clr=True); P.st(R_ME); P.mac(R_ME, R_RC, clr=True); P.st(R_ST, imm=sh_st, useE=True)
+            P.mac(R_MUW, R_E, clr=True); P.st(R_MEW); P.mac(R_MEW, R_RC, clr=True); P.st(R_SW, imm=sh_st, useE=True)
+            stw = R_SW
         else:
             gc_acc(); P.recip(R_RC)
             P.mac(R_MU, R_E, clr=True); P.st(R_ME); P.mac(R_ME, R_RC, clr=True); P.st(R_ST, imm=sh_st, useE=True)
@@ -187,7 +195,7 @@ class Direct:
     def step(self, x, y):
         c = self.cfg; F = c.F; S = self.s; FR = c.FR
         x = np.asarray(x, np.int64)
-        if self.algo in ("sq", "dual"):
+        if self.algo in ("sq", "dual", "shared_sep"):
             W, a, v, cc = S["W"], S["a"], S["v"], int(S["c"])
             _g(np.abs(W) @ np.abs(x)); p = self.rs(W @ x, F); p2 = self.rs(p * p, F)
             _g(cc << F, v * x, a * p2); yh = int(self.rs((cc << F) + v @ x + a @ p2, F))
@@ -198,6 +206,8 @@ class Direct:
                 r, E = recip(G, c); me = int(self.rs(mu * e, F)); return int(self.rs(me * r, FR + E))
             if self.algo == "sq":
                 sa = sw = step_of(self.mu, gc + ss * xx)
+            elif self.algo == "shared_sep":
+                sa = step_of(self.mu, gc + ss * xx); sw = step_of(self.muw, gc + ss * xx)   # same G -> same (r, E)
             else:
                 sa = step_of(self.mu, gc); sw = step_of(self.muw, gc + ss * xx)
             S["c"] = self.sat(cc + sa)          # == rs((c<<F)+(st<<F), F)

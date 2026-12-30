@@ -1,0 +1,218 @@
+{
+ "experiment": "exp09: PREREGISTERED frozen-configuration generalisation test. One configuration per method (per rank; secondary: one across ranks) is chosen on POOLED development streams spanning all drift regimes, input types and ranks, frozen, and evaluated on fresh streams. Synthetic robustness test (no real data).",
+ "d": 16,
+ "ranks": [
+  2,
+  4,
+  8
+ ],
+ "noise_levels": [
+  0.1
+ ],
+ "scenarios": [
+  "abrupt",
+  "rotate_slow",
+  "rotate_fast",
+  "eigdrift",
+  "mixed"
+ ],
+ "eval_seeds": [
+  9200,
+  9201,
+  9202,
+  9203,
+  9204,
+  9205,
+  9206,
+  9207,
+  9208,
+  9209,
+  9210,
+  9211,
+  9212,
+  9213,
+  9214,
+  9215,
+  9216,
+  9217,
+  9218,
+  9219
+ ],
+ "base_seed": 20261230,
+ "burn_in": 2000,
+ "burn_in_holdout": 500,
+ "stream_len": 16000,
+ "switch_every": 4000,
+ "rotation_speed_deg_per_1000": {
+  "rotate_slow": 5,
+  "rotate_fast": 20
+ },
+ "rotation_generator": "random skew-symmetric G (N(0,1) entries, G-G^T), scaled so its largest |eigenvalue| (fastest plane rotation rate) = 1; U_{t+1} = expm(theta G) U_t with theta = speed in rad/sample; rotation starts after burn-in",
+ "eigdrift": {
+  "flip_samples": 8000,
+  "flip_rule": "lambda_1(t) = lambda_1(0) cos(pi min(t,8000)/8000) (positive -> negative)",
+  "other_rule": "lambda_j(t) = lambda_j(0) (1 + 0.5 s_j sin(2 pi t / 16000)), s_j random +-1",
+  "renormalised_each_sample": true
+ },
+ "eig_magnitude_range": [
+  0.5,
+  1.5
+ ],
+ "sign_rule": "ceil(r/2) positive, floor(r/2) negative eigenvalues",
+ "variance_normalisation": "analytic: Var(x^T Q x) = 2||Q||_F^2 = 1 for x ~ N(0,I) at every sample (exp02 normalised empirically on the training set; equivalent in expectation)",
+ "noise_applies_to": "observed labels used for updates/tuning; all reported nRMSE scored against clean targets (clean sd = 1)",
+ "grids": {
+  "step_mu_a_primary": [
+   0.003,
+   0.01,
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1.0
+  ],
+  "step_mu_a_extension": [
+   1.5,
+   1.9,
+   2.5
+  ],
+  "step_mu_w": [
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5,
+   1.9,
+   2.5
+  ],
+  "sq_mu": [
+   0.003,
+   0.01,
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5,
+   1.9,
+   2.5
+  ],
+  "fq_mu": [
+   0.01,
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5,
+   1.9
+  ],
+  "rls_lambda": [
+   0.96,
+   0.97,
+   0.98,
+   0.99,
+   0.995,
+   0.998,
+   0.999
+  ],
+  "grid_notes": "dual and shared_sep: exp08 80-pair grid (mu_a primary+extension x mu_w); sq, fq, rls as exp08; lin_nlms new.",
+  "lin_mu": [
+   0.003,
+   0.01,
+   0.03,
+   0.1,
+   0.3,
+   0.6,
+   1,
+   1.5,
+   1.9
+  ]
+ },
+ "burn_in_ridge_alphas": [
+  1e-08,
+  1e-07,
+  1e-06,
+  1e-05,
+  0.0001,
+  0.001,
+  0.01,
+  0.1,
+  1,
+  10,
+  100
+ ],
+ "ridge_alpha_scaling": "penalty = alpha * n * ||beta||^2, intercept unpenalised (centred) - as exp02",
+ "rls_trunc_every": 10,
+ "block": 200,
+ "angle_every": 100,
+ "recovery_window": 100,
+ "recovery_thresholds": [
+  0.1,
+  0.2
+ ],
+ "recovery_rule": "after each switch s, first t >= s+99 whose trailing 100-sample window (entirely post-switch) has clean nRMSE <= threshold; recovery = t-s+1 samples; never -> censored at 4000 (segment length) and counted",
+ "divergence_rule": "any non-finite or |prediction| > 1e6 -> config diverged",
+ "nlms_eps": 1e-08,
+ "eigh_flops_estimate": "9 d^3 (Golub & Van Loan symmetric QR with vectors), split half mults / half adds",
+ "cholesky_flops_estimate": "p^3/3 mults + p^3/3 adds, plus 2 triangular solves p^2 mults + p^2 adds",
+ "bootstrap_resamples": 10000,
+ "bootstrap_seed": 7,
+ "tie_margin_nrmse": 0.01,
+ "workers": 7,
+ "mixed": {
+  "rotation_deg_per_1000": 20,
+  "rule": "subspace rotates exactly as rotate_fast (20 deg/1000 samples, own random generator G) AND eigenvalues follow the eigdrift schedule (lambda_1 flips sign via cos over 8000 samples, others modulated), renormalised to unit clean variance each sample"
+ },
+ "smoke_seeds": [
+  9009
+ ],
+ "angle_curve_every": 400,
+ "dev_seeds": [
+  9100,
+  9101,
+  9102,
+  9103
+ ],
+ "regimes": [
+  "rotate_slow",
+  "rotate_fast",
+  "eigdrift",
+  "mixed",
+  "abrupt",
+  "switching"
+ ],
+ "input_types": [
+  "iid",
+  "corr",
+  "ar1",
+  "corr_ar1"
+ ],
+ "inputs": {
+  "corr_cond_range": [
+   10,
+   30
+  ],
+  "corr_rule": "per stream: Sigma = H diag(e) H^T, H Haar-random orthogonal, e geometric from 1 to kappa, kappa log-uniform in [10,30], scaled so tr(Sigma)=d; x = L z with L = H diag(sqrt(e))",
+  "ar1_rho": 0.9,
+  "ar1_rule": "z_t = rho z_{t-1} + sqrt(1-rho^2) eps_t, z_0 = eps_0, eps iid N(0,I) (stationary marginal N(0,I)); corr_ar1 applies the corr transform to the AR(1) z",
+  "target_normalisation": "per sample, eigenvalues rescaled so Var(x^T Q x) = 2 tr((Q Sigma)^2) = 1 under the stream's marginal input covariance (identity for iid/ar1)"
+ },
+ "switching": {
+  "segment_len": 4000,
+  "segment_types": [
+   "rot_fast",
+   "rot_slow",
+   "signflip",
+   "jump"
+  ],
+  "rule": "4 unannounced segments of 4000 stream samples in a per-seed random order; each segment continues from the previous end state. rot_fast/rot_slow: rotation 20/5 deg per 1000 samples with a fresh random generator; signflip: U fixed, lambda_1 -> -lambda_1 via cos over the segment; jump: fresh random U, lambda at the segment start, then static. Burn-in static at U0, lambda0."
+ },
+ "selection": {
+  "primary_frozen": "per (method, rank): over all configs with no divergence on ANY dev stream of that rank (6 regimes x 4 input types x 4 dev seeds = 96 streams), choose the config minimising the mean over those streams of sqrt(prequential observed-label MSE); ties -> lower grid index. If every config diverges somewhere: fewest diverged streams, then the objective over non-diverged streams.",
+  "secondary_frozen": "per method: same rule pooled over all 288 dev streams (all ranks) - one config across ranks.",
+  "oracle": "per (method, regime, input type, rank) cell: exp08 rule - lowest mean prequential observed MSE over that cell's 4 dev seeds, configs diverging on any of them excluded.",
+  "eval_divergence_score": "a diverged evaluation run is scored nRMSE = 1.0 (no better than predicting the mean); divergence counts reported; sensitivity analysis drops such pairs."
+ }
+}

@@ -1,0 +1,98 @@
+Release 14.7 - xpwr P.20131013 (lin64)
+Copyright (c) 1995-2013 Xilinx, Inc.  All rights reserved.
+Loading device for application Rf_Device from file '6slx9.nph' in environment
+/opt/Xilinx/14.7/ISE_DS/ISE/.
+   "papilio_shared_top" is an NCD, version 3.2, device xc6slx9, package tqg144,
+speed -2
+
+INFO:Power:1693 - 
+   --------------------------------------------------------------
+                         The power estimate will be calculated using PRODUCTION
+   data.
+   --------------------------------------------------------------
+
+Design load 20% completeDesign load 25% completeDesign load 30% completeDesign load 60% completeDesign load 95% completeDesign load 100% completeWARNING:PowerEstimator:270 - Power estimate is considered inaccurate. To see details, generate an advanced report with the "-v" switch.
+Running Vector-less Activity Propagation
+..........
+Finished Running Vector-less Activity Propagation
+Finished Running Vector-less Activity Propagation 0 secs 
+Power report saved as papilio_shared_top.pwr.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+|                                                                  Xilinx XPower Analyzer                                                                   |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Release                | 14.7 - P.20131013 (lin64)                                                                                                        |
+| Command Line           | /opt/Xilinx/14.7/ISE_DS/ISE/bin/lin64/unwrapped/xpwr -v papilio_shared_top.ncd papilio_shared_top.pcf -o papilio_shared_top.pwr  |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.  Settings
+1.1.  Project
+------------------------------------------------------
+|                      Project                       |
+------------------------------------------------------
+| Design File               | papilio_shared_top.ncd |
+| Settings File             | NA                     |
+| Physical Constraints File | papilio_shared_top.pcf |
+| Simulation Activity File  | NA                     |
+| Design Nets Matched       | NA                     |
+| Simulation Nets Matched   | NA                     |
+------------------------------------------------------
+
+1.2.  Device
+-------------------------------------------------
+|                    Device                     |
+-------------------------------------------------
+| Family           | Spartan6                   |
+| Part             | xc6slx9                    |
+| Package          | tqg144                     |
+| Temp Grade       | C-Grade                    |
+| Process          | Typical                    |
+| Speed Grade      | -2                         |
+| Characterization | Production,v1.3,2011-05-04 |
+-------------------------------------------------
+
+2.  Summary
+2.1.  On-Chip Power Summary
+-----------------------------------------------------------------------------
+|                           On-Chip Power Summary                           |
+-----------------------------------------------------------------------------
+|        On-Chip        | Power (mW) |  Used  | Available | Utilization (%) |
+-----------------------------------------------------------------------------
+| Clocks                |       2.13 |      1 |    ---    |       ---       |
+| Logic                 |       5.19 |   1486 |      5720 |              26 |
+| Signals               |       5.68 |   2083 |    ---    |       ---       |
+| IOs                   |       0.87 |      4 |       102 |               4 |
+| BlockRAM/FIFO         |       2.49 |  ---   |    ---    |       ---       |
+|   8K BlockRAM         |       0.00 |      0 |        64 |               0 |
+|   16K BlockRAM        |       2.49 |      2 |        32 |               6 |
+| DSPs                  |       0.01 |      6 |        16 |              38 |
+| Static Power          |      14.65 |        |           |                 |
+| Total                 |      31.01 |        |           |                 |
+-----------------------------------------------------------------------------
+
+2.3.  Power Supply Summary
+---------------------------------------------------------
+|                 Power Supply Summary                  |
+---------------------------------------------------------
+|                      | Total | Dynamic | Static Power |
+---------------------------------------------------------
+| Supply Power (mW)    | 31.01 | 16.36   | 14.65        |
+---------------------------------------------------------
+
+---------------------------------------------------------------------------------------------------------------
+|                                            Power Supply Currents                                            |
+---------------------------------------------------------------------------------------------------------------
+|     Supply Source     | Supply Voltage | Total Current (mA) | Dynamic Current (mA) | Quiescent Current (mA) |
+---------------------------------------------------------------------------------------------------------------
+| Vccint                |          1.200 |              17.11 |                12.95 |                   4.16 |
+| Vccaux                |          2.500 |               2.56 |                 0.01 |                   2.55 |
+| Vcco33                |          3.300 |               1.24 |                 0.24 |                   1.00 |
+---------------------------------------------------------------------------------------------------------------
+
+
+Analysis completed: Wed Dec 30 04:58:16 2026
+----------------------------------------------------------------
+
+Number of error messages: 0
+Number of warning messages: 1
+Number of info messages: 1
+

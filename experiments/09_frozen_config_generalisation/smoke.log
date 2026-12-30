@@ -1,0 +1,10 @@
+2026-12-30 10:02:02 IST 4 tasks, 0 already done, 4 to run, workers=4
+/workspace/snn_online_v9/oadapt9_base.py:368: RuntimeWarning: Mean of empty slice
+  res["final_quarter_angle_deg"] = float(np.nanmean(ang[-len(ang) // 4:])) if np.isfinite(ang).any() else None
+/workspace/snn_online_v9/oadapt9_base.py:368: RuntimeWarning: Mean of empty slice
+  res["final_quarter_angle_deg"] = float(np.nanmean(ang[-len(ang) // 4:])) if np.isfinite(ang).any() else None
+[    5.8s] done 1/4 abrupt iid rank=2 seed=9009 (5.7s)
+[    6.0s] done 2/4 eigdrift ar1 rank=4 seed=9009 (6.0s)
+[    6.3s] done 3/4 rotate_fast corr rank=2 seed=9009 (6.3s)
+[    6.8s] done 4/4 switching corr_ar1 rank=8 seed=9009 (6.8s)
+2026-12-30 10:02:09 IST sweep finished: 4/4 tasks ok, 0 errors, in 6.8s

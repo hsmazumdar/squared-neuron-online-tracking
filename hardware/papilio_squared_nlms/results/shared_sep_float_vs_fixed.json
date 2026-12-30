@@ -1,0 +1,278 @@
+[
+ {
+  "scenario": "rotate_fast",
+  "seed": 200,
+  "algo": "sq",
+  "cfg": {
+   "mu": 0.3
+  },
+  "float_win": 0.06495444294812291,
+  "fixed_win": 0.06493333498759252,
+  "float_full": 0.07072868820539202,
+  "fixed_full": 0.07074664235625189,
+  "nsat": 0
+ },
+ {
+  "scenario": "rotate_fast",
+  "seed": 200,
+  "algo": "dual",
+  "cfg": {
+   "P": 1,
+   "mu_a": 0.1,
+   "mu_w": 0.3
+  },
+  "float_win": 0.06267524678060006,
+  "fixed_win": 0.06265350435244649,
+  "float_full": 0.0677090760439046,
+  "fixed_full": 0.06772574547347886,
+  "nsat": 0
+ },
+ {
+  "scenario": "rotate_fast",
+  "seed": 200,
+  "algo": "fq",
+  "cfg": {
+   "mu": 0.6
+  },
+  "float_win": 0.10783718126205637,
+  "fixed_win": 0.10786417869018883,
+  "float_full": 0.12027196341388176,
+  "fixed_full": 0.1202525308325607,
+  "nsat": 0
+ },
+ {
+  "scenario": "rotate_fast",
+  "seed": 200,
+  "algo": "shared_sep",
+  "cfg": {
+   "mu_a": 0.003,
+   "mu_w": 0.3
+  },
+  "float_win": 0.057600472322437306,
+  "fixed_win": 0.05763795888096305,
+  "float_full": 0.061282031926245505,
+  "fixed_full": 0.06130500777281381,
+  "nsat": 0
+ },
+ {
+  "scenario": "rotate_fast",
+  "seed": 200,
+  "algo": "shared_sep_exp08cfg",
+  "cfg": {
+   "mu_a": 0.01,
+   "mu_w": 0.3
+  },
+  "float_win": 0.05740487088298355,
+  "fixed_win": 0.05747445824812873,
+  "float_full": 0.06107552718188217,
+  "fixed_full": 0.061097225704136726,
+  "nsat": 0
+ },
+ {
+  "scenario": "rotate_fast",
+  "seed": 201,
+  "algo": "sq",
+  "cfg": {
+   "mu": 0.3
+  },
+  "float_win": 0.06952718457712546,
+  "fixed_win": 0.06957665432868815,
+  "float_full": 0.07622956274562318,
+  "fixed_full": 0.07622537152097125,
+  "nsat": 0
+ },
+ {
+  "scenario": "rotate_fast",
+  "seed": 201,
+  "algo": "dual",
+  "cfg": {
+   "P": 1,
+   "mu_a": 0.1,
+   "mu_w": 0.3
+  },
+  "float_win": 0.06708958591532638,
+  "fixed_win": 0.0671288812092784,
+  "float_full": 0.07341061630570257,
+  "fixed_full": 0.07340619039764795,
+  "nsat": 0
+ },
+ {
+  "scenario": "rotate_fast",
+  "seed": 201,
+  "algo": "fq",
+  "cfg": {
+   "mu": 0.6
+  },
+  "float_win": 0.11698699447709916,
+  "fixed_win": 0.1169720084379701,
+  "float_full": 0.1287302395450717,
+  "fixed_full": 0.12874396877826796,
+  "nsat": 0
+ },
+ {
+  "scenario": "rotate_fast",
+  "seed": 201,
+  "algo": "shared_sep",
+  "cfg": {
+   "mu_a": 0.003,
+   "mu_w": 0.3
+  },
+  "float_win": 0.06083561262273368,
+  "fixed_win": 0.06081436462145312,
+  "float_full": 0.06680442409311789,
+  "fixed_full": 0.06685444248257416,
+  "nsat": 0
+ },
+ {
+  "scenario": "rotate_fast",
+  "seed": 201,
+  "algo": "shared_sep_exp08cfg",
+  "cfg": {
+   "mu_a": 0.01,
+   "mu_w": 0.3
+  },
+  "float_win": 0.06068142184569908,
+  "fixed_win": 0.06066425140914942,
+  "float_full": 0.06677896519597683,
+  "fixed_full": 0.06678239580259855,
+  "nsat": 0
+ },
+ {
+  "scenario": "eigdrift",
+  "seed": 200,
+  "algo": "sq",
+  "cfg": {
+   "mu": 1
+  },
+  "float_win": 0.13760410517585078,
+  "fixed_win": 0.13757727905937284,
+  "float_full": 0.8157099473984915,
+  "fixed_full": 0.8542790804794905,
+  "nsat": 0
+ },
+ {
+  "scenario": "eigdrift",
+  "seed": 200,
+  "algo": "dual",
+  "cfg": {
+   "P": 1,
+   "mu_a": 0.3,
+   "mu_w": 0.1
+  },
+  "float_win": 0.05457089576966161,
+  "fixed_win": 0.05458052804323243,
+  "float_full": 0.07110047578307857,
+  "fixed_full": 0.07112341980488962,
+  "nsat": 0
+ },
+ {
+  "scenario": "eigdrift",
+  "seed": 200,
+  "algo": "fq",
+  "cfg": {
+   "mu": 0.6
+  },
+  "float_win": 0.07967346882816081,
+  "fixed_win": 0.07968217233182438,
+  "float_full": 0.13035630537821621,
+  "fixed_full": 0.13037375268078527,
+  "nsat": 0
+ },
+ {
+  "scenario": "eigdrift",
+  "seed": 200,
+  "algo": "shared_sep",
+  "cfg": {
+   "mu_a": 1.0,
+   "mu_w": 0.03
+  },
+  "float_win": 0.0683825213303309,
+  "fixed_win": 0.06840159142190001,
+  "float_full": 0.08962860678858683,
+  "fixed_full": 0.08969021351193356,
+  "nsat": 0
+ },
+ {
+  "scenario": "eigdrift",
+  "seed": 200,
+  "algo": "shared_sep_exp08cfg",
+  "cfg": {
+   "mu_a": 1.0,
+   "mu_w": 0.03
+  },
+  "float_win": 0.0683825213303309,
+  "fixed_win": 0.06840159142190001,
+  "float_full": 0.08962860678858683,
+  "fixed_full": 0.08969021351193356,
+  "nsat": 0
+ },
+ {
+  "scenario": "eigdrift",
+  "seed": 201,
+  "algo": "sq",
+  "cfg": {
+   "mu": 1
+  },
+  "float_win": 0.14021421288619515,
+  "fixed_win": 0.14020235239642975,
+  "float_full": 0.4165579633767826,
+  "fixed_full": 0.41537879432804153,
+  "nsat": 0
+ },
+ {
+  "scenario": "eigdrift",
+  "seed": 201,
+  "algo": "dual",
+  "cfg": {
+   "P": 1,
+   "mu_a": 0.3,
+   "mu_w": 0.1
+  },
+  "float_win": 0.05249101306035278,
+  "fixed_win": 0.052480228046803384,
+  "float_full": 0.07305424199554691,
+  "fixed_full": 0.07301113396309408,
+  "nsat": 0
+ },
+ {
+  "scenario": "eigdrift",
+  "seed": 201,
+  "algo": "fq",
+  "cfg": {
+   "mu": 0.6
+  },
+  "float_win": 0.07960492877004524,
+  "fixed_win": 0.07960946157005741,
+  "float_full": 0.1342772715561444,
+  "fixed_full": 0.1342595422038374,
+  "nsat": 0
+ },
+ {
+  "scenario": "eigdrift",
+  "seed": 201,
+  "algo": "shared_sep",
+  "cfg": {
+   "mu_a": 1.0,
+   "mu_w": 0.03
+  },
+  "float_win": 0.06745359378739764,
+  "fixed_win": 0.06748727905857536,
+  "float_full": 0.08951744680550233,
+  "fixed_full": 0.08948772085609384,
+  "nsat": 0
+ },
+ {
+  "scenario": "eigdrift",
+  "seed": 201,
+  "algo": "shared_sep_exp08cfg",
+  "cfg": {
+   "mu_a": 1.0,
+   "mu_w": 0.03
+  },
+  "float_win": 0.06745359378739764,
+  "fixed_win": 0.06748727905857536,
+  "float_full": 0.08951744680550233,
+  "fixed_full": 0.08948772085609384,
+  "nsat": 0
+ }
+]

@@ -1,0 +1,2 @@
+rotate_fast {'cfg': {'mu_a': 0.003, 'mu_w': 0.3}, 'tuning_obs_mse': 0.014041594014031026, 'n_diverged': 0, 'at_grid_edge': ['mu_a'], 'tuning_nrmse_mean': 0.06376235390919201, 'sq_equiv_maxdiff': 5.134781488891349e-15}
+eigdrift {'cfg': {'mu_a': 1.0, 'mu_w': 0.03}, 'tuning_obs_mse': 0.01683591248454086, 'n_diverged': 0, 'at_grid_edge': ['mu_w'], 'tuning_nrmse_mean': 0.08268918408808888, 'sq_equiv_maxdiff': 1.6342482922482304e-13}

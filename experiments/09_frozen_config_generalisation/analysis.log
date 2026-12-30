@@ -1,0 +1,11 @@
+/workspace/snn_online_v9/analyze9.py:55: RuntimeWarning: Mean of empty slice
+  with np.errstate(all="ignore"): obj = np.nanmean(val, 0)
+/workspace/snn_online_v9/analyze9.py:81: RuntimeWarning: Mean of empty slice
+  with np.errstate(all="ignore"): SEL[("hindsight", m)] = np.array([int(np.argmin(np.where(np.isfinite(np.nanmean(NR[m][ci], 0)), np.nanmean(NR[m][ci], 0), np.inf))) for ci in range(NC)])
+1728 task files, 72 complete cells, dev seeds 4, eval seeds 20
+{"dual_k1x": {"G1": "FAIL", "G2": "FAIL", "G3": "FAIL"}, "shared_k1x": {"G1": "FAIL", "G2": "FAIL", "G3": "FAIL"}, "dual_k2x": {"G1": "PASS", "G2": "FAIL", "G3": "FAIL"}, "shared_k2x": {"G1": "PASS", "G2": "FAIL", "G3": "FAIL"}} FAIL
+analysis written to /workspace/snn_online_v9
+
+real	0m29.644s
+user	0m29.478s
+sys	0m0.765s

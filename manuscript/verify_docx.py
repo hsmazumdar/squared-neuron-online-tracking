@@ -15,8 +15,8 @@ for pat in ["[tab:", "[eq:", "[fig:", "[sec:", "[app:", "\\", "TODO", "??", "[?]
     if n:
         for m in re.finditer(re.escape(pat), full):
             print("   ...", full[max(0,m.start()-60):m.start()+60].replace("\n"," ")); break
-print("captions:", re.findall(r"(Table \d+\.|Figure A?\d+\.)", full))
+print("captions:", re.findall(r"(Table S?\d+\.|Figure S?\d+\.)", full))
 print("eq numbers in OMML:", sorted(set(re.findall(r"<m:t>\((\d+)\)</m:t>", xml)))[:30])
 print("placeholders:", [x[:90] for x in texts if x.strip().startswith("[") and ("pending" in x or "Exp08" in x)])
 print("cites like [n]:", len(re.findall(r"\[\d+(?:[,–-]\s?\d+)*\]", full)))
-print("heads:", [x for x in texts if re.match(r"^([0-9]+(\.[0-9]+)?|[A-Z](\.[0-9]+)?)\s", x)][:40])
+print("heads:", [x for x in texts if re.match(r"^([0-9]+(\.[0-9]+)?|S[0-9]+(\.[0-9]+)?)\.?\s", x)][:40])

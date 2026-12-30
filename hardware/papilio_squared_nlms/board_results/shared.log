@@ -1,0 +1,206 @@
+﻿=== Papilio Pro on-board test: shared_wd24 (shared_sep, ALGO_ID 4) ===
+Date: 2026-12-30 10:30:30 IST   PC: HSMPC1
+--- program SRAM: papilio-prog -v -f ise_results\shared_wd24\papilio_shared_top.bit (no SPI flash write) ---
+JTAG chainpos: 0 Device IDCODE = 0x24001093	Desc: XC6SLX9
+Created from NCD file: papilio_shared_top.ncd;UserID=0xFFFFFFFF
+Target device: 6slx9tqg144
+Created: 2026/12/30 04:58:04
+Bitstream length: 2724832 bits
+
+Uploading "ise_results\shared_wd24\papilio_shared_top.bit". DNA is 0x59e61b796c3af7ff
+Done.
+Programming time 591.8 ms
+USB transactions: Write 178 read 10 retries 0
+Using built-in device list
+papilio-prog exit=  elapsed_s=0.7
+PROGRAMMING FAILED - host runs skipped
+Note: papilio-prog printed Done (591.8 ms) but its exit code was not captured by Start-Process (blank), so the script stopped. The FPGA holds the shared image loaded above; host runs continue without reprogramming.
+Note: COM9 on this PC is FT2232 channel A (JTAG), parent MI_00; channel B (Papilio UART) has no VCP COM port.
+      The host script is run unchanged through board_results\d2xx_host_launcher.py, which talks to Dual RS232 B via ftd2xx.dll.
+--- host run: rotate_fast repeat 1 : python board_results\d2xx_host_launcher.py host\papilio_sqnlms_host.py --port D2XX:B --vectors vectors\rotate_fast_shared_wd24\vectors.json --out board_results\shared_rotate_fast_rep1_board.json ---
+[launcher] host I/O via FTDI D2XX, device 'Dual RS232 B' (FT2232 channel B, Papilio UART); pyserial COM port not used
+board: algo_id=4 WD=24 F=16  vectors: algo=shared_sep WD=24 F=16
+  sample 0/2048  cycles=1030
+  sample 256/2048  cycles=1030
+  sample 512/2048  cycles=1030
+  sample 768/2048  cycles=1030
+  sample 1024/2048  cycles=1030
+  sample 1280/2048  cycles=1030
+  sample 1536/2048  cycles=1030
+  sample 1792/2048  cycles=1030
+{
+ "algo": "shared_sep",
+ "WD": 24,
+ "F": 16,
+ "scenario": "rotate_fast",
+ "seed": 200,
+ "samples": 2048,
+ "yhat_mismatches": 0,
+ "final_state_mismatches": 0,
+ "cycles_per_update_min": 1030,
+ "cycles_per_update_max": 1030,
+ "cycles_model": 1030,
+ "core_us_per_update": 32.1875,
+ "board_nrmse_vs_clean": 0.05763795888096305,
+ "uart_wall_s_init": 8.188237399999707,
+ "uart_wall_s_stream": 32.753969499999585,
+ "uart_wall_ms_per_sample": 15.993149169921672
+}
+BIT-EXACT PASS
+host exit=0  wall_s=42.9
+--- host run: rotate_fast repeat 2 : python board_results\d2xx_host_launcher.py host\papilio_sqnlms_host.py --port D2XX:B --vectors vectors\rotate_fast_shared_wd24\vectors.json --out board_results\shared_rotate_fast_rep2_board.json ---
+[launcher] host I/O via FTDI D2XX, device 'Dual RS232 B' (FT2232 channel B, Papilio UART); pyserial COM port not used
+board: algo_id=4 WD=24 F=16  vectors: algo=shared_sep WD=24 F=16
+  sample 0/2048  cycles=1030
+  sample 256/2048  cycles=1030
+  sample 512/2048  cycles=1030
+  sample 768/2048  cycles=1030
+  sample 1024/2048  cycles=1030
+  sample 1280/2048  cycles=1030
+  sample 1536/2048  cycles=1030
+  sample 1792/2048  cycles=1030
+{
+ "algo": "shared_sep",
+ "WD": 24,
+ "F": 16,
+ "scenario": "rotate_fast",
+ "seed": 200,
+ "samples": 2048,
+ "yhat_mismatches": 0,
+ "final_state_mismatches": 0,
+ "cycles_per_update_min": 1030,
+ "cycles_per_update_max": 1030,
+ "cycles_model": 1030,
+ "core_us_per_update": 32.1875,
+ "board_nrmse_vs_clean": 0.05763795888096305,
+ "uart_wall_s_init": 8.187985900000058,
+ "uart_wall_s_stream": 32.817094999999426,
+ "uart_wall_ms_per_sample": 16.02397216796847
+}
+BIT-EXACT PASS
+host exit=0  wall_s=42.2
+--- host run: rotate_fast repeat 3 : python board_results\d2xx_host_launcher.py host\papilio_sqnlms_host.py --port D2XX:B --vectors vectors\rotate_fast_shared_wd24\vectors.json --out board_results\shared_rotate_fast_rep3_board.json ---
+[launcher] host I/O via FTDI D2XX, device 'Dual RS232 B' (FT2232 channel B, Papilio UART); pyserial COM port not used
+board: algo_id=4 WD=24 F=16  vectors: algo=shared_sep WD=24 F=16
+  sample 0/2048  cycles=1030
+  sample 256/2048  cycles=1030
+  sample 512/2048  cycles=1030
+  sample 768/2048  cycles=1030
+  sample 1024/2048  cycles=1030
+  sample 1280/2048  cycles=1030
+  sample 1536/2048  cycles=1030
+  sample 1792/2048  cycles=1030
+{
+ "algo": "shared_sep",
+ "WD": 24,
+ "F": 16,
+ "scenario": "rotate_fast",
+ "seed": 200,
+ "samples": 2048,
+ "yhat_mismatches": 0,
+ "final_state_mismatches": 0,
+ "cycles_per_update_min": 1030,
+ "cycles_per_update_max": 1030,
+ "cycles_model": 1030,
+ "core_us_per_update": 32.1875,
+ "board_nrmse_vs_clean": 0.05763795888096305,
+ "uart_wall_s_init": 8.18803190000017,
+ "uart_wall_s_stream": 32.7534469000002,
+ "uart_wall_ms_per_sample": 15.992893994140722
+}
+BIT-EXACT PASS
+host exit=0  wall_s=42.1
+--- host run: eigdrift repeat 1 : python board_results\d2xx_host_launcher.py host\papilio_sqnlms_host.py --port D2XX:B --vectors vectors\eigdrift_shared_wd24\vectors.json --out board_results\shared_eigdrift_rep1_board.json ---
+[launcher] host I/O via FTDI D2XX, device 'Dual RS232 B' (FT2232 channel B, Papilio UART); pyserial COM port not used
+board: algo_id=4 WD=24 F=16  vectors: algo=shared_sep WD=24 F=16
+  sample 0/2048  cycles=1030
+  sample 256/2048  cycles=1030
+  sample 512/2048  cycles=1030
+  sample 768/2048  cycles=1030
+  sample 1024/2048  cycles=1030
+  sample 1280/2048  cycles=1030
+  sample 1536/2048  cycles=1030
+  sample 1792/2048  cycles=1030
+{
+ "algo": "shared_sep",
+ "WD": 24,
+ "F": 16,
+ "scenario": "eigdrift",
+ "seed": 200,
+ "samples": 2048,
+ "yhat_mismatches": 0,
+ "final_state_mismatches": 0,
+ "cycles_per_update_min": 1030,
+ "cycles_per_update_max": 1030,
+ "cycles_model": 1030,
+ "core_us_per_update": 32.1875,
+ "board_nrmse_vs_clean": 0.06840159142190001,
+ "uart_wall_s_init": 8.187794600000416,
+ "uart_wall_s_stream": 32.75403749999987,
+ "uart_wall_ms_per_sample": 15.99318237304681
+}
+BIT-EXACT PASS
+host exit=0  wall_s=42.2
+--- host run: eigdrift repeat 2 : python board_results\d2xx_host_launcher.py host\papilio_sqnlms_host.py --port D2XX:B --vectors vectors\eigdrift_shared_wd24\vectors.json --out board_results\shared_eigdrift_rep2_board.json ---
+[launcher] host I/O via FTDI D2XX, device 'Dual RS232 B' (FT2232 channel B, Papilio UART); pyserial COM port not used
+board: algo_id=4 WD=24 F=16  vectors: algo=shared_sep WD=24 F=16
+  sample 0/2048  cycles=1030
+  sample 256/2048  cycles=1030
+  sample 512/2048  cycles=1030
+  sample 768/2048  cycles=1030
+  sample 1024/2048  cycles=1030
+  sample 1280/2048  cycles=1030
+  sample 1536/2048  cycles=1030
+  sample 1792/2048  cycles=1030
+{
+ "algo": "shared_sep",
+ "WD": 24,
+ "F": 16,
+ "scenario": "eigdrift",
+ "seed": 200,
+ "samples": 2048,
+ "yhat_mismatches": 0,
+ "final_state_mismatches": 0,
+ "cycles_per_update_min": 1030,
+ "cycles_per_update_max": 1030,
+ "cycles_model": 1030,
+ "core_us_per_update": 32.1875,
+ "board_nrmse_vs_clean": 0.06840159142190001,
+ "uart_wall_s_init": 8.18825619999916,
+ "uart_wall_s_stream": 32.75367430000006,
+ "uart_wall_ms_per_sample": 15.993005029296903
+}
+BIT-EXACT PASS
+host exit=0  wall_s=42.2
+--- host run: eigdrift repeat 3 : python board_results\d2xx_host_launcher.py host\papilio_sqnlms_host.py --port D2XX:B --vectors vectors\eigdrift_shared_wd24\vectors.json --out board_results\shared_eigdrift_rep3_board.json ---
+[launcher] host I/O via FTDI D2XX, device 'Dual RS232 B' (FT2232 channel B, Papilio UART); pyserial COM port not used
+board: algo_id=4 WD=24 F=16  vectors: algo=shared_sep WD=24 F=16
+  sample 0/2048  cycles=1030
+  sample 256/2048  cycles=1030
+  sample 512/2048  cycles=1030
+  sample 768/2048  cycles=1030
+  sample 1024/2048  cycles=1030
+  sample 1280/2048  cycles=1030
+  sample 1536/2048  cycles=1030
+  sample 1792/2048  cycles=1030
+{
+ "algo": "shared_sep",
+ "WD": 24,
+ "F": 16,
+ "scenario": "eigdrift",
+ "seed": 200,
+ "samples": 2048,
+ "yhat_mismatches": 0,
+ "final_state_mismatches": 0,
+ "cycles_per_update_min": 1030,
+ "cycles_per_update_max": 1030,
+ "cycles_model": 1030,
+ "core_us_per_update": 32.1875,
+ "board_nrmse_vs_clean": 0.06840159142190001,
+ "uart_wall_s_init": 8.188211100000444,
+ "uart_wall_s_stream": 32.75289749999956,
+ "uart_wall_ms_per_sample": 15.992625732421661
+}
+BIT-EXACT PASS
+host exit=0  wall_s=42.2
+=== shared done 2026-12-30 10:35:21 IST ===

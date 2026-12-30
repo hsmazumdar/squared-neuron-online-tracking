@@ -1,0 +1,354 @@
+Release 14.7 Map P.20131013 (lin64)
+Xilinx Mapping Report File for Design 'papilio_shared_top'
+
+Design Information
+------------------
+Command Line   : map -intstyle ise -p xc6slx9-tqg144-2 -w -logic_opt off -ol
+high -t 1 -xt 0 -register_duplication off -r 4 -global_opt off -mt off -detail
+-ir off -pr off -lc off -power off -o papilio_shared_top_map.ncd
+papilio_shared_top.ngd papilio_shared_top.pcf 
+Target Device  : xc6slx9
+Target Package : tqg144
+Target Speed   : -2
+Mapper Version : spartan6 -- $Revision: 1.55 $
+Mapped Date    : Wed Dec 30 04:56:59 2026
+
+Design Summary
+--------------
+Number of errors:      0
+Number of warnings:    0
+Slice Logic Utilization:
+  Number of Slice Registers:                   660 out of  11,440    5%
+    Number used as Flip Flops:                 660
+    Number used as Latches:                      0
+    Number used as Latch-thrus:                  0
+    Number used as AND/OR logics:                0
+  Number of Slice LUTs:                      1,486 out of   5,720   25%
+    Number used as logic:                    1,463 out of   5,720   25%
+      Number using O6 output only:           1,093
+      Number using O5 output only:              87
+      Number using O5 and O6:                  283
+      Number used as ROM:                        0
+    Number used as Memory:                       0 out of   1,440    0%
+    Number used exclusively as route-thrus:     23
+      Number with same-slice register load:     16
+      Number with same-slice carry load:         7
+      Number with other load:                    0
+
+Slice Logic Distribution:
+  Number of occupied Slices:                   400 out of   1,430   27%
+  Number of MUXCYs used:                       412 out of   2,860   14%
+  Number of LUT Flip Flop pairs used:        1,507
+    Number with an unused Flip Flop:           888 out of   1,507   58%
+    Number with an unused LUT:                  21 out of   1,507    1%
+    Number of fully used LUT-FF pairs:         598 out of   1,507   39%
+    Number of unique control sets:              36
+    Number of slice register sites lost
+      to control set restrictions:             100 out of  11,440    1%
+
+  A LUT Flip Flop pair for this architecture represents one LUT paired with
+  one Flip Flop within a slice.  A control set is a unique combination of
+  clock, reset, set, and enable signals for a registered element.
+  The Slice Logic Distribution report is not meaningful if the design is
+  over-mapped for a non-slice resource or if Placement fails.
+
+IO Utilization:
+  Number of bonded IOBs:                         4 out of     102    3%
+    Number of LOCed IOBs:                        4 out of       4  100%
+
+Specific Feature Utilization:
+  Number of RAMB16BWERs:                         2 out of      32    6%
+  Number of RAMB8BWERs:                          0 out of      64    0%
+  Number of BUFIO2/BUFIO2_2CLKs:                 0 out of      32    0%
+  Number of BUFIO2FB/BUFIO2FB_2CLKs:             0 out of      32    0%
+  Number of BUFG/BUFGMUXs:                       1 out of      16    6%
+    Number used as BUFGs:                        1
+    Number used as BUFGMUX:                      0
+  Number of DCM/DCM_CLKGENs:                     0 out of       4    0%
+  Number of ILOGIC2/ISERDES2s:                   0 out of     200    0%
+  Number of IODELAY2/IODRP2/IODRP2_MCBs:         0 out of     200    0%
+  Number of OLOGIC2/OSERDES2s:                   0 out of     200    0%
+  Number of BSCANs:                              0 out of       4    0%
+  Number of BUFHs:                               0 out of     128    0%
+  Number of BUFPLLs:                             0 out of       8    0%
+  Number of BUFPLL_MCBs:                         0 out of       4    0%
+  Number of DSP48A1s:                            6 out of      16   37%
+  Number of ICAPs:                               0 out of       1    0%
+  Number of MCBs:                                0 out of       2    0%
+  Number of PCILOGICSEs:                         0 out of       2    0%
+  Number of PLL_ADVs:                            0 out of       2    0%
+  Number of PMVs:                                0 out of       1    0%
+  Number of STARTUPs:                            0 out of       1    0%
+  Number of SUSPEND_SYNCs:                       0 out of       1    0%
+
+Average Fanout of Non-Clock Nets:                4.33
+
+Peak Memory Usage:  799 MB
+Total REAL time to MAP completion:  34 secs 
+Total CPU time to MAP completion:   12 secs 
+
+Table of Contents
+-----------------
+Section 1 - Errors
+Section 2 - Warnings
+Section 3 - Informational
+Section 4 - Removed Logic Summary
+Section 5 - Removed Logic
+Section 6 - IOB Properties
+Section 7 - RPMs
+Section 8 - Guide Report
+Section 9 - Area Group and Partition Summary
+Section 10 - Timing Report
+Section 11 - Configuration String Information
+Section 12 - Control Set Information
+Section 13 - Utilization by Hierarchy
+
+Section 1 - Errors
+------------------
+
+Section 2 - Warnings
+--------------------
+WARNING:Security:42 - Your software subscription period has lapsed. Your current
+version of Xilinx tools will continue to function, but you no longer qualify for
+Xilinx software updates or new releases.
+
+Section 3 - Informational
+-------------------------
+INFO:Security:54 - 'xc6slx9' is a WebPack part.
+INFO:MapLib:562 - No environment variables are currently set.
+INFO:MapLib:159 - Net Timing constraints on signal clk are pushed forward
+   through input buffer.
+INFO:LIT:244 - All of the single ended outputs in this design are using slew
+   rate limited output drivers. The delay on speed critical single ended outputs
+   can be dramatically reduced by designating them as fast outputs.
+INFO:Pack:1716 - Initializing temperature to 85.000 Celsius. (default - Range:
+   0.000 to 85.000 Celsius)
+INFO:Pack:1720 - Initializing voltage to 1.140 Volts. (default - Range: 1.140 to
+   1.260 Volts)
+INFO:Map:215 - The Interim Design Summary has been generated in the MAP Report
+   (.mrp).
+INFO:Pack:1650 - Map created a placed design.
+
+Section 4 - Removed Logic Summary
+---------------------------------
+   2 block(s) optimized away
+  92 Block(s) redundant
+
+Section 5 - Removed Logic
+-------------------------
+
+Optimized Block(s):
+TYPE 		BLOCK
+GND 		XST_GND
+VCC 		XST_VCC
+
+Redundant Block(s):
+TYPE 		BLOCK
+LUT1 		u/Mcount_por_cy<6>_rt
+LUT1 		u/Mcount_por_cy<5>_rt
+LUT1 		u/Mcount_por_cy<4>_rt
+LUT1 		u/Mcount_por_cy<3>_rt
+LUT1 		u/Mcount_por_cy<2>_rt
+LUT1 		u/Mcount_por_cy<1>_rt
+LUT1 		u/Mcount_hb_cy<23>_rt
+LUT1 		u/Mcount_hb_cy<22>_rt
+LUT1 		u/Mcount_hb_cy<21>_rt
+LUT1 		u/Mcount_hb_cy<20>_rt
+LUT1 		u/Mcount_hb_cy<19>_rt
+LUT1 		u/Mcount_hb_cy<18>_rt
+LUT1 		u/Mcount_hb_cy<17>_rt
+LUT1 		u/Mcount_hb_cy<16>_rt
+LUT1 		u/Mcount_hb_cy<15>_rt
+LUT1 		u/Mcount_hb_cy<14>_rt
+LUT1 		u/Mcount_hb_cy<13>_rt
+LUT1 		u/Mcount_hb_cy<12>_rt
+LUT1 		u/Mcount_hb_cy<11>_rt
+LUT1 		u/Mcount_hb_cy<10>_rt
+LUT1 		u/Mcount_hb_cy<9>_rt
+LUT1 		u/Mcount_hb_cy<8>_rt
+LUT1 		u/Mcount_hb_cy<7>_rt
+LUT1 		u/Mcount_hb_cy<6>_rt
+LUT1 		u/Mcount_hb_cy<5>_rt
+LUT1 		u/Mcount_hb_cy<4>_rt
+LUT1 		u/Mcount_hb_cy<3>_rt
+LUT1 		u/Mcount_hb_cy<2>_rt
+LUT1 		u/Mcount_hb_cy<1>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_cy<14>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_cy<13>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_cy<12>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_cy<11>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_cy<10>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_cy<9>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_cy<8>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_cy<7>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_cy<6>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_cy<5>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_cy<4>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_cy<3>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_cy<2>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_cy<1>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_cy<14>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_cy<13>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_cy<12>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_cy<11>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_cy<10>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_cy<9>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_cy<8>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_cy<7>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_cy<6>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_cy<5>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_cy<4>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_cy<3>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_cy<2>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_cy<1>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<30>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<29>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<28>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<27>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<26>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<25>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<24>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<23>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<22>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<21>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<20>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<19>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<18>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<17>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<16>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<15>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<14>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<13>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<12>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<11>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<10>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<9>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<8>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<7>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<6>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<5>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<4>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<3>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<2>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_cy<1>_rt
+LUT1 		u/Mcount_por_xor<7>_rt
+LUT1 		u/Mcount_hb_xor<24>_rt
+LUT1 		u/u_rx/Madd_cnt[15]_GND_3_o_add_6_OUT_xor<15>_rt
+LUT1 		u/u_tx/Madd_cnt[15]_GND_5_o_add_18_OUT_xor<15>_rt
+LUT1 		u/u_core/Madd_cycles[31]_GND_7_o_add_103_OUT_xor<31>_rt
+
+Section 6 - IOB Properties
+--------------------------
+
++---------------------------------------------------------------------------------------------------------------------------------------------------------+
+| IOB Name                           | Type             | Direction | IO Standard          | Diff  | Drive    | Slew | Reg (s)      | Resistor | IOB      |
+|                                    |                  |           |                      | Term  | Strength | Rate |              |          | Delay    |
++---------------------------------------------------------------------------------------------------------------------------------------------------------+
+| clk                                | IOB              | INPUT     | LVCMOS33             |       |          |      |              |          |          |
+| led                                | IOB              | OUTPUT    | LVCMOS33             |       | 12       | SLOW |              |          |          |
+| rx                                 | IOB              | INPUT     | LVCMOS33             |       |          |      |              |          |          |
+| tx                                 | IOB              | OUTPUT    | LVCMOS33             |       | 12       | SLOW |              |          |          |
++---------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+Section 7 - RPMs
+----------------
+
+Section 8 - Guide Report
+------------------------
+Guide not run on this design.
+
+Section 9 - Area Group and Partition Summary
+--------------------------------------------
+
+Partition Implementation Status
+-------------------------------
+
+  No Partitions were found in this design.
+
+-------------------------------
+
+Area Group Information
+----------------------
+
+  No area groups were found in this design.
+
+----------------------
+
+Section 10 - Timing Report
+--------------------------
+A logic-level (pre-route) timing report can be generated by using Xilinx static
+timing analysis tools, Timing Analyzer (GUI) or TRCE (command line), with the
+mapped NCD and PCF files. Please note that this timing report will be generated
+using estimated delay information. For accurate numbers, please generate a
+timing report with the post Place and Route NCD file.
+
+For more information about the Timing Analyzer, consult the Xilinx Timing
+Analyzer Reference Manual; for more information about TRCE, consult the Xilinx
+Command Line Tools User Guide "TRACE" chapter.
+
+Section 11 - Configuration String Details
+-----------------------------------------
+
+Section 12 - Control Set Information
+------------------------------------
++--------------------------------------------------------------------------------------------------------------------+
+| Clock Signal | Reset Signal | Set Signal | Enable Signal                       | Slice Load Count | Bel Load Count |
++--------------------------------------------------------------------------------------------------------------------+
+| clk_BUFGP    |              |            |                                     | 7                | 25             |
+| clk_BUFGP    |              |            | u/por<7>_inv                        | 2                | 8              |
+| clk_BUFGP    |              |            | u/u_core/state[2]_GND_7_o_equal_7_o | 19               | 33             |
+| clk_BUFGP    | u/por<7>_inv |            |                                     | 20               | 51             |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n0516_inv                        | 4                | 11             |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n0574_inv                        | 1                | 4              |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n0675_inv                        | 6                | 24             |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n0803_inv                        | 1                | 8              |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n0807_inv                        | 7                | 32             |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n0869_inv                        | 3                | 7              |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n0873_inv                        | 4                | 24             |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n0903_inv                        | 8                | 32             |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n0943_inv                        | 8                | 32             |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n0943_inv1                       | 2                | 8              |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n0971_inv                        | 3                | 9              |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n0971_inv1                       | 8                | 32             |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n1009_inv                        | 3                | 9              |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n1041_inv                        | 3                | 9              |
+| clk_BUFGP    | u/por<7>_inv |            | u/_n1066_inv                        | 6                | 24             |
+| clk_BUFGP    | u/por<7>_inv |            | u/cs[3]_GND_2_o_Mux_154_o           | 1                | 8              |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_core/_n0355                     | 14               | 54             |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_core/_n0369                     | 4                | 16             |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_core/_n0379                     | 5                | 18             |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_core/_n0393                     | 2                | 5              |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_core/_n0478_inv                 | 3                | 11             |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_core/_n0487_inv                 | 8                | 32             |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_core/_n0491_inv                 | 14               | 56             |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_core/_n0497_inv                 | 12               | 22             |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_core/_n0517_inv                 | 9                | 31             |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_core/_n0563_inv                 | 1                | 1              |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_core/_n0586_inv                 | 1                | 1              |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_rx/_n0134_inv                   | 1                | 3              |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_rx/_n0139_inv                   | 2                | 8              |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_tx/_n0087_inv                   | 1                | 3              |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_tx/_n0091_inv                   | 1                | 8              |
+| clk_BUFGP    | u/por<7>_inv |            | u/u_tx/_n0103_inv                   | 1                | 1              |
++--------------------------------------------------------------------------------------------------------------------+
+
+Section 13 - Utilization by Hierarchy
+-------------------------------------
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Module              | Partition | Slices*       | Slice Reg     | LUTs          | LUTRAM        | BRAM/FIFO | DSP48A1 | BUFG  | BUFIO | BUFR  | DCM   | PLL_ADV   | Full Hierarchical Name       |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| papilio_shared_top/ |           | 0/458         | 0/660         | 0/1486        | 0/0           | 0/2       | 0/6     | 1/1   | 0/0   | 0/0   | 0/0   | 0/0       | papilio_shared_top           |
+| +u                  |           | 184/458       | 313/660       | 596/1486      | 0/0           | 0/2       | 0/6     | 0/0   | 0/0   | 0/0   | 0/0   | 0/0       | papilio_shared_top/u         |
+| ++u_core            |           | 246/246       | 284/284       | 799/799       | 0/0           | 2/2       | 6/6     | 0/0   | 0/0   | 0/0   | 0/0   | 0/0       | papilio_shared_top/u/u_core  |
+| ++u_rx              |           | 15/15         | 32/32         | 51/51         | 0/0           | 0/0       | 0/0     | 0/0   | 0/0   | 0/0   | 0/0   | 0/0       | papilio_shared_top/u/u_rx    |
+| ++u_tx              |           | 13/13         | 31/31         | 40/40         | 0/0           | 0/0       | 0/0     | 0/0   | 0/0   | 0/0   | 0/0   | 0/0       | papilio_shared_top/u/u_tx    |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+* Slices can be packed with basic elements from multiple hierarchies.
+  Therefore, a slice will be counted in every hierarchical module
+  that each of its packed basic elements belong to.
+** For each column, there are two numbers reported <A>/<B>.
+   <A> is the number of elements that belong to that specific hierarchical module.
+   <B> is the total number of elements from that hierarchical module and any lower level
+   hierarchical modules below.
+*** The LUTRAM column counts all LUTs used as memory including RAM, ROM, and shift registers.
