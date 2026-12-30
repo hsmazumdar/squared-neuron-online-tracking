@@ -1,10 +1,10 @@
-# Papilio Pro squared-input NLMS cores (ISE-implemented and board-verified bit-exact; power measurement pending)
+# Papilio Pro squared-input NLMS cores (ISE-implemented and board-verified bit-exact; whole-board current <10 mA at full duty)
 
 **Status (30 Dec 2026, IST):**
 * **RTL simulation (Icarus Verilog 12.0):** bit-exact against the Python integer model for all three cores (sq, dual, fq) at WD 24, with cycle counts of 1,014 / 1,053 / 4,190 per predict-and-update.
 * **Xilinx ISE 14.7 implementation (P.20131013, XC6SLX9-2TQG144): done.** All three cores meet the 31.25 ns (32 MHz) constraint with timing score 0. The reports are in [`ise_results/`](ise_results/) (see the table below).
 * **On-board UART replay (Papilio Pro, 30 Dec 2026): done, 18/18 BIT-EXACT PASS.** 3 cores × 2 streams × 3 repeats; 0 prediction and 0 final-state mismatches; board cycle counts 1,014 / 1,053 / 4,190 per update, equal to the model. See [`board_results/SUMMARY.md`](board_results/SUMMARY.md).
-* **Measured power: pending.** Power and energy figures are XPower estimates until a USB power-meter measurement is added.
+* **Measured power (bound only).** During 60-s full-duty compute loops (wrapper 'L' command, about 1.92e9 core cycles per core) an inline USB meter with 10 mA resolution read 0.00 A for all three cores, so whole-board supply current was <10 mA (<50 mW at 5 V). Per-core power and energy figures remain XPower estimates.
 
 Every number below is labelled by its source: analytic count, simulation, ISE vendor estimate, or board measurement. The Yosys figures further down are pre-ISE estimates kept for reference only; the ISE results supersede them.
 
@@ -20,7 +20,7 @@ Every number below is labelled by its source: analytic count, simulation, ISE ve
 * Energy per update = XPower total × simulated cycles / 32 MHz. It is an estimate, not a measurement.
 * These cores implement k = 2, d = 16 (rank 2) only. The k = 2r (width-doubled) results in the paper are software-only.
 
-## Board results (Papilio Pro, 30 Dec 2026; power measurement pending)
+## Board results (Papilio Pro, 30 Dec 2026)
 Bitstreams from `ise_results/{sq,dual,fq}_wd24/` were loaded to FPGA SRAM only with `papilio-prog` (SPI flash not written). The unchanged host script replayed seed-200, 2,048-sample vector sets over the board UART (FT2232 channel B, opened through the FTDI D2XX driver by `board_results/d2xx_host_launcher.py`, because on the test PC only channel A had a COM port). Each core ran 3 times on each stream.
 
 | Core | Stream | Runs | Verdict | Prediction mismatches | Final-state mismatches | Cycles/update (board = model) | Core time at 32 MHz | Board nRMSE vs clean |

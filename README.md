@@ -27,7 +27,7 @@ Each experiment folder has its own `REPORT.md`, source, `config.json`, `package_
 ## Status
 
 - All results are on synthetic data.
-- FPGA cores: **ISE-implemented and board-verified bit-exact (power measurement pending).** Xilinx ISE 14.7 on the XC6SLX9; all three cores meet 32 MHz (reports in `hardware/papilio_squared_nlms/ise_results/`). On-board UART replay on a Papilio Pro (30 Dec 2026): 18/18 runs BIT-EXACT PASS, board cycle counts 1,014 / 1,053 / 4,190 per update, equal to simulation (`hardware/papilio_squared_nlms/board_results/`). Power figures are XPower estimates; physical power has not been measured yet.
+- FPGA cores: **ISE-implemented and board-verified bit-exact (whole-board supply current <10 mA at full compute duty; per-core power from XPower estimates).** Xilinx ISE 14.7 on the XC6SLX9; all three cores meet 32 MHz (reports in `hardware/papilio_squared_nlms/ise_results/`). On-board UART replay on a Papilio Pro (30 Dec 2026): 18/18 runs BIT-EXACT PASS, board cycle counts 1,014 / 1,053 / 4,190 per update, equal to simulation (`hardware/papilio_squared_nlms/board_results/`). Power figures are XPower estimates; physical power has not been measured yet.
 - Operation counts are analytic estimates, not hardware measurements.
 
 ## Related

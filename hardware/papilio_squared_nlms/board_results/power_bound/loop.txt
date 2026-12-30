@@ -1,0 +1,10 @@
+09:33:40 sq loaded, version a601011810 -> IDLE 20 s (read meter now)
+09:34:00 sq ACTIVE loop 1893491 updates ~60 s (read meter now)
+09:35:00 sq loop done reply b'L' total_cycles 1919999874 elapsed_s 60.25
+09:35:01 dual loaded, version a601021810 -> IDLE 20 s (read meter now)
+09:35:21 dual ACTIVE loop 1823361 updates ~60 s (read meter now)
+09:36:22 dual loop done reply b'L' total_cycles 1919999133 elapsed_s 60.24
+09:36:23 fq loaded, version a601031810 -> IDLE 20 s (read meter now)
+09:36:43 fq ACTIVE loop 458233 updates ~60 s (read meter now)
+09:37:43 fq loop done reply b'L' total_cycles 1919996270 elapsed_s 60.06
+09:37:43 ALL DONE
