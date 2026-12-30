@@ -414,27 +414,27 @@ A word-length sweep over $\mathrm{WD} \in \{18, 20, 24, 28, 32\}$ on full $16{,}
 
 \begin{table}[t]
 \centering
-\caption{FPGA simulation results (Icarus Verilog 12.0, $\mathrm{WD}=24$, $F=16$, $k=2$, $d=16$) and Yosys 0.52 synthesis estimates (\texttt{synth\_xilinx -family xc6s}; \emph{not} ISE map/par/timing). XC6SLX9 capacity: $5{,}720$ LUTs, $11{,}440$ FFs, $16$ DSP48A1, $32$ RAMB16.}
+\caption{FPGA results for the three cores ($\mathrm{WD}=24$, $F=16$, $k=2$, $d=16$): cycle counts from bit-exact Icarus Verilog 12.0 simulation, and post-map utilisation, post-route timing and XPower estimates from Xilinx ISE 14.7 (P.20131013) for XC6SLX9-2TQG144 under a $31.25\,$ns ($32\,$MHz) period constraint. XC6SLX9 capacity: $5{,}720$ LUTs, $11{,}440$ FFs, $1{,}430$ slices, $16$ DSP48A1, $32$ RAMB16.}
 \label{tab:fpga}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}l l r r r r r l@{}}
+\begin{tabular}{@{}l l r r r r r r r r r@{}}
 \toprule
-Core & Program (MAC/LDA/ST/RECIP) & Cycles & Time@32\,MHz$^\dagger$ & LUTs$^\ddagger$ & FFs$^\ddagger$ & DSP48A1$^\ddagger$ & BRAM$^\ddagger$ \\
+Core & Program (MAC/LDA/ST/RECIP) & Cycles & Time@32\,MHz & LUTs & FFs & Slices & DSP48A1 & RAMB16 & $f_{\max}$ & Power / Energy$^\dagger$ \\
 \midrule
-\texttt{sq}   & 129 / 57 / 65 / 1 (253 instr.)   & 1,014 & 31.7\,$\mu$s & 1,502 & 646 & 7 & 2 RAMB16 + 7 RAMB8 \\
-\texttt{dual} & 133 / 59 / 67 / 2 (262 instr.)   & 1,053 & 32.9\,$\mu$s & 1,564 & 646 & 7 & 2 RAMB16 + 7 RAMB8 \\
-\texttt{fq}   & 594 / 158 / 293 / 1 (1,047 instr.) & 4,190 & 130.9\,$\mu$s & 1,475 & 647 & 7 & 6 RAMB16 \\
+\texttt{sq}   & 129 / 57 / 65 / 1 (253 instr.)   & 1,014 & 31.7\,$\mu$s & 1,485 & 660 & 465 & 6 & 2 & 46.0\,MHz & 30.3\,mW / 0.96\,$\mu$J \\
+\texttt{dual} & 133 / 59 / 67 / 2 (262 instr.)   & 1,053 & 32.9\,$\mu$s & 1,564 & 660 & 481 & 6 & 2 & 47.0\,MHz & 31.0\,mW / 1.02\,$\mu$J \\
+\texttt{fq}   & 594 / 158 / 293 / 1 (1,047 instr.) & 4,190 & 130.9\,$\mu$s & 1,733 & 664 & 562 & 6 & 2 & 47.0\,MHz & 32.8\,mW / 4.30\,$\mu$J \\
 \bottomrule
-\multicolumn{8}{@{}p{0.96\linewidth}@{}}{\scriptsize $^\dagger$Nominal core compute time assuming $32\,$MHz clock closure; post-route timing is not yet verified by ISE 14.7. $^\ddagger$Yosys 0.52 pre-place-and-route estimates only. All three cores passed $2{,}048$-sample bit-exact RTL simulation with $0$ prediction and $0$ state-word mismatches.}
+\multicolumn{11}{@{}p{0.96\linewidth}@{}}{\scriptsize All three designs met the $31.25\,$ns constraint with timing score $0$ (worst setup slack $9.51$/$9.98$/$9.96\,$ns; critical path register-file block RAM $\rightarrow$ DSP48A1 multiplier $\rightarrow$ product register). $^\dagger$XPower Analyzer vectorless estimate (default activity, $25\,^\circ$C ambient; $\approx 14.7\,$mW static), and energy per predict-plus-update $=$ estimated power $\times$ time at $32\,$MHz; not board measurements. All three cores passed $2{,}048$-sample bit-exact RTL simulation with $0$ prediction and $0$ state-word mismatches.}
 \end{tabular}
 }
 \end{table}
 
-Table~\ref{tab:fpga} summarises the Icarus Verilog 12.0 simulation results and Yosys 0.52 resource estimates. Because the micro-sequenced architecture executes $4$ cycles per MAC/LDA/ST instruction without overlap, every sample matches the deterministic closed form $4(\mathrm{MAC}+\mathrm{LDA}+\mathrm{ST}) + 7\,\mathrm{RECIP} + 3$: \texttt{dual} requires $1{,}053$ cycles per predict-plus-update---only $3.8\%$ more than \texttt{sq} ($1{,}014$ cycles) and $3.98\times$ fewer than \texttt{fq} ($4{,}190$ cycles), closely mirroring the $4.1\times$ analytic op ratio at $k=2$. Over $2{,}048$-sample streams for both \texttt{rotate\_fast} and \texttt{eigdrift}, RTL simulation matched the Python integer reference bit for bit: $0$ prediction mismatches and $0$ state-word mismatches out of $104{,}448$ (\texttt{sq}, \texttt{dual}) and $313{,}344$ (\texttt{fq}) words, achieving simulated nRMSE of $0.065/0.063/0.108$ (\texttt{rotate\_fast}) and $0.138/0.055/0.080$ (\texttt{eigdrift}) for \texttt{sq}/\texttt{dual}/\texttt{fq}. End-to-end UART replay testbenches also passed for all three cores.
+Table~\ref{tab:fpga} summarises the Icarus Verilog 12.0 simulation results and the ISE 14.7 implementation results. All three cores close timing at $32\,$MHz on the XC6SLX9 with about $9.5\,$ns of slack ($f_{\max} \approx 46\text{--}47\,$MHz) and occupy only $32$--$39\%$ of the device's slices. The dual-normalised core costs $79$ LUTs ($5\%$) more than the original squared core, and the full-quadratic core needs $169$ more LUTs than \texttt{dual}, while taking $3.98\times$ as many cycles and an estimated $4.2\times$ as much energy per update. Because the micro-sequenced architecture executes $4$ cycles per MAC/LDA/ST instruction without overlap, every sample matches the deterministic closed form $4(\mathrm{MAC}+\mathrm{LDA}+\mathrm{ST}) + 7\,\mathrm{RECIP} + 3$: \texttt{dual} requires $1{,}053$ cycles per predict-plus-update---only $3.8\%$ more than \texttt{sq} ($1{,}014$ cycles) and $3.98\times$ fewer than \texttt{fq} ($4{,}190$ cycles), closely mirroring the $4.1\times$ analytic op ratio at $k=2$. Over $2{,}048$-sample streams for both \texttt{rotate\_fast} and \texttt{eigdrift}, RTL simulation matched the Python integer reference bit for bit: $0$ prediction mismatches and $0$ state-word mismatches out of $104{,}448$ (\texttt{sq}, \texttt{dual}) and $313{,}344$ (\texttt{fq}) words, achieving simulated nRMSE of $0.065/0.063/0.108$ (\texttt{rotate\_fast}) and $0.138/0.055/0.080$ (\texttt{eigdrift}) for \texttt{sq}/\texttt{dual}/\texttt{fq}. End-to-end UART replay testbenches also passed for all three cores.
 
-\todo{Replace Yosys estimates in Table~\ref{tab:fpga} with post-map/par ISE 14.7 resource utilisation (Slice LUTs, Slice Registers, DSP48A1, RAMB16/RAMB8), post-route $f_{\max}$ and $31.25\,$ns timing closure on XC6SLX9, on-board bit-exact UART verification results, and measured idle vs.\ active loop power/energy per update on the Papilio Pro hardware.}
+\todo{Add on-board bit-exact UART verification and measured idle vs.\ active power/energy per update on the Papilio Pro hardware.}
 
 % ==============================================================================
 \section{Discussion and Limitations}
@@ -448,7 +448,7 @@ Across six controlled experiments, the defensible operating regime of the dual-n
   \item \textbf{Slower abrupt-switch recovery.} Although dual-normalised squared NLMS recovers $1.9\text{--}5.2\times$ faster than full-quadratic NLMS ($\le 0.10$ threshold), first-order NLMS remains $1.1\text{--}2.6\times$ slower than truncated RLS after sudden full-subspace resets, and the recovery gap grows with rank.
   \item \textbf{Failure of stalled-unit re-seeding.} Testing Oja-based re-seeding on a fair full step-size grid (Exp06) confirmed it as a negative result: it degrades \texttt{eigdrift} for $k=r$ and triggers continuous false re-seeds when paired with $k=2r$.
   \item \textbf{Hyperparameter grid edges.} Even after extending every grid edge in Exp06, $141/300$ tuned configurations fell on a boundary ($\mu_a = 0.003$ on \texttt{mixed}, $\mu_w = 0.03$ on \texttt{eigdrift}, $R=5$ on \texttt{rt\_win}), showing that optimal step sizes depend on the drift regime; adaptive step-size control remains open work.
-  \item \textbf{Synthetic data and simulation-only hardware.} All benchmarks use isotropic Gaussian inputs $x_t \sim \mathcal{N}(0, I_{16})$ and synthetic quadratic targets; performance under correlated or real-world sensor streams remains untested. Likewise, the Papilio Pro FPGA cores are verified bit-exact in Icarus Verilog with Yosys pre-route resource estimates; post-route ISE 14.7 timing closure at $32\,$MHz, on-board replay, and measured power remain pending.
+  \item \textbf{Synthetic data and pre-board hardware validation.} All benchmarks use isotropic Gaussian inputs $x_t \sim \mathcal{N}(0, I_{16})$ and synthetic quadratic targets; performance under correlated or real-world sensor streams remains untested. Likewise, the Papilio Pro FPGA cores are verified bit-exact in Icarus Verilog and implemented with ISE 14.7, which confirms timing closure at $32\,$MHz; on-board replay and measured power remain pending, and the power figures are XPower estimates.
 \end{enumerate}
 
 % ==============================================================================
