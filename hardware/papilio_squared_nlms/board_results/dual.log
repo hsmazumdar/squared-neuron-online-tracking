@@ -1,0 +1,204 @@
+﻿=== Papilio Pro on-board test: dual_wd24 ===
+Date: 2026-12-30 09:09:51 IST   PC: HSMPC1
+--- program SRAM: papilio-prog -v -f ise_results\dual_wd24\papilio_dual_top.bit (no SPI flash write) ---
+JTAG chainpos: 0 Device IDCODE = 0x24001093	Desc: XC6SLX9
+Created from NCD file: papilio_dual_top.ncd;UserID=0xFFFFFFFF
+Target device: 6slx9tqg144
+Created: 2026/12/30 00:53:16
+Bitstream length: 2724832 bits
+
+Uploading "ise_results\dual_wd24\papilio_dual_top.bit". DNA is 0x59e61b796c3af7ff
+Done.
+Programming time 605.3 ms
+USB transactions: Write 178 read 10 retries 0
+Using built-in device list
+papilio-prog exit=0  elapsed_s=1.8
+Note: COM9 on this PC is FT2232 channel A (JTAG), parent MI_00; channel B (Papilio UART) has no VCP COM port.
+      The host script is run unchanged through d2xx_host_launcher.py, which talks to Dual RS232 B via ftd2xx.dll.
+--- host run: rotate_fast repeat 1 : python d2xx_host_launcher.py host\papilio_sqnlms_host.py --port D2XX:B --vectors vectors\rotate_fast_dual_wd24\vectors.json --out board_results\dual_rotate_fast_rep1_board.json ---
+[launcher] host I/O via FTDI D2XX, device 'Dual RS232 B' (FT2232 channel B, Papilio UART); pyserial COM port not used
+board: algo_id=2 WD=24 F=16  vectors: algo=dual WD=24 F=16
+  sample 0/2048  cycles=1053
+  sample 256/2048  cycles=1053
+  sample 512/2048  cycles=1053
+  sample 768/2048  cycles=1053
+  sample 1024/2048  cycles=1053
+  sample 1280/2048  cycles=1053
+  sample 1536/2048  cycles=1053
+  sample 1792/2048  cycles=1053
+{
+ "algo": "dual",
+ "WD": 24,
+ "F": 16,
+ "scenario": "rotate_fast",
+ "seed": 200,
+ "samples": 2048,
+ "yhat_mismatches": 0,
+ "final_state_mismatches": 0,
+ "cycles_per_update_min": 1053,
+ "cycles_per_update_max": 1053,
+ "cycles_model": 1053,
+ "core_us_per_update": 32.90625,
+ "board_nrmse_vs_clean": 0.06265350435244649,
+ "uart_wall_s_init": 8.187326000000212,
+ "uart_wall_s_stream": 32.80133549999982,
+ "uart_wall_ms_per_sample": 16.01627709960929
+}
+BIT-EXACT PASS
+host exit=0  wall_s=42.2
+--- host run: rotate_fast repeat 2 : python d2xx_host_launcher.py host\papilio_sqnlms_host.py --port D2XX:B --vectors vectors\rotate_fast_dual_wd24\vectors.json --out board_results\dual_rotate_fast_rep2_board.json ---
+[launcher] host I/O via FTDI D2XX, device 'Dual RS232 B' (FT2232 channel B, Papilio UART); pyserial COM port not used
+board: algo_id=2 WD=24 F=16  vectors: algo=dual WD=24 F=16
+  sample 0/2048  cycles=1053
+  sample 256/2048  cycles=1053
+  sample 512/2048  cycles=1053
+  sample 768/2048  cycles=1053
+  sample 1024/2048  cycles=1053
+  sample 1280/2048  cycles=1053
+  sample 1536/2048  cycles=1053
+  sample 1792/2048  cycles=1053
+{
+ "algo": "dual",
+ "WD": 24,
+ "F": 16,
+ "scenario": "rotate_fast",
+ "seed": 200,
+ "samples": 2048,
+ "yhat_mismatches": 0,
+ "final_state_mismatches": 0,
+ "cycles_per_update_min": 1053,
+ "cycles_per_update_max": 1053,
+ "cycles_model": 1053,
+ "core_us_per_update": 32.90625,
+ "board_nrmse_vs_clean": 0.06265350435244649,
+ "uart_wall_s_init": 8.220761000000039,
+ "uart_wall_s_stream": 32.81712519999974,
+ "uart_wall_ms_per_sample": 16.02398691406237
+}
+BIT-EXACT PASS
+host exit=0  wall_s=42.3
+--- host run: rotate_fast repeat 3 : python d2xx_host_launcher.py host\papilio_sqnlms_host.py --port D2XX:B --vectors vectors\rotate_fast_dual_wd24\vectors.json --out board_results\dual_rotate_fast_rep3_board.json ---
+[launcher] host I/O via FTDI D2XX, device 'Dual RS232 B' (FT2232 channel B, Papilio UART); pyserial COM port not used
+board: algo_id=2 WD=24 F=16  vectors: algo=dual WD=24 F=16
+  sample 0/2048  cycles=1053
+  sample 256/2048  cycles=1053
+  sample 512/2048  cycles=1053
+  sample 768/2048  cycles=1053
+  sample 1024/2048  cycles=1053
+  sample 1280/2048  cycles=1053
+  sample 1536/2048  cycles=1053
+  sample 1792/2048  cycles=1053
+{
+ "algo": "dual",
+ "WD": 24,
+ "F": 16,
+ "scenario": "rotate_fast",
+ "seed": 200,
+ "samples": 2048,
+ "yhat_mismatches": 0,
+ "final_state_mismatches": 0,
+ "cycles_per_update_min": 1053,
+ "cycles_per_update_max": 1053,
+ "cycles_model": 1053,
+ "core_us_per_update": 32.90625,
+ "board_nrmse_vs_clean": 0.06265350435244649,
+ "uart_wall_s_init": 8.204491499999676,
+ "uart_wall_s_stream": 32.817535900000166,
+ "uart_wall_ms_per_sample": 16.024187451171954
+}
+BIT-EXACT PASS
+host exit=0  wall_s=42.3
+--- host run: eigdrift repeat 1 : python d2xx_host_launcher.py host\papilio_sqnlms_host.py --port D2XX:B --vectors vectors\eigdrift_dual_wd24\vectors.json --out board_results\dual_eigdrift_rep1_board.json ---
+[launcher] host I/O via FTDI D2XX, device 'Dual RS232 B' (FT2232 channel B, Papilio UART); pyserial COM port not used
+board: algo_id=2 WD=24 F=16  vectors: algo=dual WD=24 F=16
+  sample 0/2048  cycles=1053
+  sample 256/2048  cycles=1053
+  sample 512/2048  cycles=1053
+  sample 768/2048  cycles=1053
+  sample 1024/2048  cycles=1053
+  sample 1280/2048  cycles=1053
+  sample 1536/2048  cycles=1053
+  sample 1792/2048  cycles=1053
+{
+ "algo": "dual",
+ "WD": 24,
+ "F": 16,
+ "scenario": "eigdrift",
+ "seed": 200,
+ "samples": 2048,
+ "yhat_mismatches": 0,
+ "final_state_mismatches": 0,
+ "cycles_per_update_min": 1053,
+ "cycles_per_update_max": 1053,
+ "cycles_model": 1053,
+ "core_us_per_update": 32.90625,
+ "board_nrmse_vs_clean": 0.05458052804323243,
+ "uart_wall_s_init": 8.188585800000055,
+ "uart_wall_s_stream": 32.849495299999944,
+ "uart_wall_ms_per_sample": 16.039792626953098
+}
+BIT-EXACT PASS
+host exit=0  wall_s=42.3
+--- host run: eigdrift repeat 2 : python d2xx_host_launcher.py host\papilio_sqnlms_host.py --port D2XX:B --vectors vectors\eigdrift_dual_wd24\vectors.json --out board_results\dual_eigdrift_rep2_board.json ---
+[launcher] host I/O via FTDI D2XX, device 'Dual RS232 B' (FT2232 channel B, Papilio UART); pyserial COM port not used
+board: algo_id=2 WD=24 F=16  vectors: algo=dual WD=24 F=16
+  sample 0/2048  cycles=1053
+  sample 256/2048  cycles=1053
+  sample 512/2048  cycles=1053
+  sample 768/2048  cycles=1053
+  sample 1024/2048  cycles=1053
+  sample 1280/2048  cycles=1053
+  sample 1536/2048  cycles=1053
+  sample 1792/2048  cycles=1053
+{
+ "algo": "dual",
+ "WD": 24,
+ "F": 16,
+ "scenario": "eigdrift",
+ "seed": 200,
+ "samples": 2048,
+ "yhat_mismatches": 0,
+ "final_state_mismatches": 0,
+ "cycles_per_update_min": 1053,
+ "cycles_per_update_max": 1053,
+ "cycles_model": 1053,
+ "core_us_per_update": 32.90625,
+ "board_nrmse_vs_clean": 0.05458052804323243,
+ "uart_wall_s_init": 8.20448290000013,
+ "uart_wall_s_stream": 32.833434000000125,
+ "uart_wall_ms_per_sample": 16.03195019531256
+}
+BIT-EXACT PASS
+host exit=0  wall_s=42.3
+--- host run: eigdrift repeat 3 : python d2xx_host_launcher.py host\papilio_sqnlms_host.py --port D2XX:B --vectors vectors\eigdrift_dual_wd24\vectors.json --out board_results\dual_eigdrift_rep3_board.json ---
+[launcher] host I/O via FTDI D2XX, device 'Dual RS232 B' (FT2232 channel B, Papilio UART); pyserial COM port not used
+board: algo_id=2 WD=24 F=16  vectors: algo=dual WD=24 F=16
+  sample 0/2048  cycles=1053
+  sample 256/2048  cycles=1053
+  sample 512/2048  cycles=1053
+  sample 768/2048  cycles=1053
+  sample 1024/2048  cycles=1053
+  sample 1280/2048  cycles=1053
+  sample 1536/2048  cycles=1053
+  sample 1792/2048  cycles=1053
+{
+ "algo": "dual",
+ "WD": 24,
+ "F": 16,
+ "scenario": "eigdrift",
+ "seed": 200,
+ "samples": 2048,
+ "yhat_mismatches": 0,
+ "final_state_mismatches": 0,
+ "cycles_per_update_min": 1053,
+ "cycles_per_update_max": 1053,
+ "cycles_model": 1053,
+ "core_us_per_update": 32.90625,
+ "board_nrmse_vs_clean": 0.05458052804323243,
+ "uart_wall_s_init": 8.188676700000087,
+ "uart_wall_s_stream": 32.83324530000027,
+ "uart_wall_ms_per_sample": 16.031858056640758
+}
+BIT-EXACT PASS
+host exit=0  wall_s=42.2
+=== dual done 2026-12-30 09:14:16 IST ===

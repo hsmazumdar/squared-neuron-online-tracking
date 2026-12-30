@@ -1,0 +1,18 @@
+{
+ "algo": "dual",
+ "WD": 24,
+ "F": 16,
+ "scenario": "eigdrift",
+ "seed": 200,
+ "samples": 2048,
+ "yhat_mismatches": 0,
+ "final_state_mismatches": 0,
+ "cycles_per_update_min": 1053,
+ "cycles_per_update_max": 1053,
+ "cycles_model": 1053,
+ "core_us_per_update": 32.90625,
+ "board_nrmse_vs_clean": 0.05458052804323243,
+ "uart_wall_s_init": 8.188676700000087,
+ "uart_wall_s_stream": 32.83324530000027,
+ "uart_wall_ms_per_sample": 16.031858056640758
+}

@@ -1,0 +1,18 @@
+{
+ "algo": "sq",
+ "WD": 24,
+ "F": 16,
+ "scenario": "rotate_fast",
+ "seed": 200,
+ "samples": 2048,
+ "yhat_mismatches": 0,
+ "final_state_mismatches": 0,
+ "cycles_per_update_min": 1014,
+ "cycles_per_update_max": 1014,
+ "cycles_model": 1014,
+ "core_us_per_update": 31.687499999999996,
+ "board_nrmse_vs_clean": 0.06493333498759252,
+ "uart_wall_s_init": 8.188929500000086,
+ "uart_wall_s_stream": 32.817528899999616,
+ "uart_wall_ms_per_sample": 16.024184033202935
+}
